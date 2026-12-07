@@ -23,13 +23,16 @@ import com.aurora.store.BuildConfig
 import com.aurora.store.R
 
 @Composable
-internal fun AboutSection() {
+internal fun AboutSection(onBack: () -> Unit = {}) {
     val context = LocalContext.current
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 48.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
+        item {
+            Button(onClick = onBack) { Text(stringResource(R.string.action_back)) }
+        }
         item {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
         }

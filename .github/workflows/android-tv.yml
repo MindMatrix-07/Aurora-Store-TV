@@ -31,6 +31,9 @@ jobs:
 
       - name: Set up Android SDK tools
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
 
       # compileSdk/targetSdk are release(37), minor API 0. No Build Tools override.
       - name: Install SDK 37 and Build Tools 37.0.0

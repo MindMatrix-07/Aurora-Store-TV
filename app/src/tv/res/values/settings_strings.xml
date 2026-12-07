@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 Aurora OSS
+    SPDX-FileCopyrightText: 2026 Aurora Store TV contributors
+     SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<resources>
+    <string name="tv_settings_title">Settings</string>
+    <string name="tv_settings_back">Back</string>
+    <string name="tv_settings_accounts">Accounts</string>
+    <string name="tv_settings_about">About</string>
+    <string name="tv_settings_mode">Automatic updates</string>
+    <string name="tv_settings_mode_off">Off</string>
+    <string name="tv_settings_mode_notify">Notify</string>
+    <string name="tv_settings_mode_install">Install</string>
+    <string name="tv_settings_mode_check">Check only</string>
+    <string name="tv_settings_mode_desc">Notify announces available updates. Install downloads and installs eligible updates; Android may ask for confirmation. Check only refreshes the Updates list.</string>
+    <string name="tv_settings_interval">Check interval</string>
+    <string name="tv_settings_hours">Every %1$d hours</string>
+    <string name="tv_settings_restrictions_desc">These restrictions apply to periodic checks, downloads and automatic installation. When updates are off, changes are saved for next time.</string>
+    <string name="tv_settings_unmetered">Unmetered network only</string>
+    <string name="tv_settings_idle">Only while device is idle</string>
+    <string name="tv_settings_battery">Only when battery is not low</string>
+    <string name="tv_settings_delete">Delete downloaded APKs after installation</string>
+    <string name="tv_settings_on">On</string>
+    <string name="tv_settings_off">Off</string>
+    <string name="tv_settings_permissions">System permissions</string>
+    <string name="tv_settings_install_permission">Allow installing unknown apps</string>
+    <string name="tv_settings_battery_permission">Allow unrestricted battery use</string>
+    <string name="tv_settings_notification_permission">Allow notifications</string>
+    <string name="tv_settings_granted">Allowed</string>
+    <string name="tv_settings_not_granted">Not allowed</string>
+    <string name="tv_settings_permission_desc">Install mode requires unrestricted battery use. Notifications must be allowed for Notify mode. Installation permission is needed by the system installer.</string>
+    <string name="tv_settings_unavailable">This system settings page is unavailable on this device.</string>
+    <string name="tv_settings_permission_required">Permission was not granted. The previous update mode is unchanged.</string>
+    <string name="tv_settings_selected">%1$s (selected)</string>
+</resources>

@@ -67,6 +67,13 @@ fun SearchSection(
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
 
+    // Saved UI state can outlive a ViewModel after process death. Rebuild that query's pager.
+    LaunchedEffect(viewModel) {
+        if (searched && query.isNotBlank() && viewModel.lastQuery != query) {
+            viewModel.search(query)
+        }
+    }
+
     // Auto-focus the field and raise the keyboard when Search is first opened from the nav drawer.
     // Skipped once a search has run so returning from a result's details lands on the grid, not the
     // keyboard.

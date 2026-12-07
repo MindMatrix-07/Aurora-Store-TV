@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 Aurora OSS
+    SPDX-FileCopyrightText: 2026 Aurora Store TV contributors
+     SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<resources>
+    <string name="tv_accounts_title">Accounts</string>
+    <string name="tv_accounts_back">Back</string>
+    <string name="tv_accounts_intro">The active account is used for browsing and new downloads. Adding an account keeps your current account active.</string>
+    <string name="tv_accounts_working">Updating accounts… Please wait.</string>
+    <string name="tv_accounts_restarting">Restart required to reload the store with your account changes.</string>
+    <string name="tv_accounts_restart">Restart store</string>
+    <string name="tv_accounts_load_error">Could not load saved accounts. Try reloading.</string>
+    <string name="tv_accounts_action_error">Could not finish updating accounts. Reload to check the saved state, then try again.</string>
+    <string name="tv_accounts_refresh_error">Could not refresh %1$d account sessions. Try again or remove and add the affected accounts.</string>
+    <string name="tv_accounts_device_error">Could not check device accounts. Check microG and try reloading.</string>
+    <string name="tv_accounts_restart_error">Could not restart the store. Select Restart store to try again.</string>
+    <string name="tv_accounts_reload">Reload accounts</string>
+    <string name="tv_accounts_dismiss">Dismiss</string>
+    <string name="tv_accounts_refreshed">Account sessions refreshed.</string>
+    <string name="tv_accounts_empty">No saved accounts. Add an account below.</string>
+    <string name="tv_accounts_refresh">Refresh all sessions</string>
+    <string name="tv_accounts_add_title">Add an account</string>
+    <string name="tv_accounts_add_anonymous">Add anonymous account</string>
+    <string name="tv_accounts_add_google">Sign in with Google</string>
+    <string name="tv_accounts_device_hint">Add a Google account already on this device. microG may ask for permission.</string>
+    <string name="tv_accounts_device_unsupported">Adding device accounts requires a supported microG installation. You can still sign in with Google above.</string>
+    <string name="tv_accounts_no_device_accounts">No additional device accounts available.</string>
+    <string name="tv_accounts_add_device">Add device account: %1$s</string>
+    <string name="tv_accounts_anonymous">Anonymous</string>
+    <string name="tv_accounts_google">Google</string>
+    <string name="tv_accounts_active">Active</string>
+    <string name="tv_accounts_set_default">Set as default</string>
+    <string name="tv_accounts_remove">Remove</string>
+    <string name="tv_accounts_sign_out_all">Sign out of all accounts</string>
+    <string name="tv_accounts_confirm_title">Confirm account change</string>
+    <string name="tv_accounts_confirm_default">Use %1$s as the active account? The store will restart after its session is verified.</string>
+    <string name="tv_accounts_confirm_remove">Remove %1$s from Aurora Store? App account bindings will be cleared. This does not remove the account from your device.</string>
+    <string name="tv_accounts_confirm_remove_active">Remove the active account %1$s? Another saved account will become active if available. The store will restart. App account bindings will be cleared.</string>
+    <string name="tv_accounts_confirm_sign_out">Remove all saved accounts and their app bindings from Aurora Store? The store will restart and require sign-in. Device Google accounts will remain on this device.</string>
+    <string name="tv_accounts_cancel">Cancel</string>
+    <string name="tv_accounts_confirm">Confirm</string>
+</resources>

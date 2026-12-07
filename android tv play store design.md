@@ -48,7 +48,7 @@ The larger cards and simplified navigation below are deliberate fork choices.
 | --- | --- |
 | Theme | Always dark; background `#101318`, surface `#1B2028`, raised surface `#252D38` |
 | Text and accent | Text `#E3E7EF`, primary `#A8C7FA`, on-primary `#102544` |
-| Header | Aurora wordmark, flexible space, Search / Apps / Games / Updates / About buttons; 48 dp horizontal and 20 dp vertical padding |
+| Header | Aurora wordmark, flexible space, Search / Apps / Games / Updates tabs and a Settings button; 48 dp horizontal and 20 dp vertical padding |
 | Tabs | Select activates; selected fill persists, focused colors come from TV button states |
 | Hero | First available catalog app, live artwork, dark scrim, title, developer, View app; 236 dp height, 48 dp side inset |
 | Rows | Real catalog titles and app artwork; vertical catalog list containing horizontal app lists |
@@ -58,6 +58,9 @@ The larger cards and simplified navigation below are deliberate fork choices.
 | Search | Text field, explicit Search button and IME action, suggestions, adaptive result grid, loading/empty/error/retry states |
 | Details | App icon/title/developer, install or update/open/cancel, progress, metadata, description, screenshot controls, privacy and compatibility sections |
 | Updates | Check/update actions, per-app status, installation permission and error handling |
+| Settings | Update mode/interval/restrictions, APK cleanup, system permissions, Accounts and About links |
+| Accounts | Saved accounts and active badge, add/refresh/switch/remove/sign-out controls, confirmation and restart handling |
+| Personal sign-in | Existing Google web flow with TV header/retry and WebView failure handling; supported device accounts through microG |
 | About | Retained upstream information, fork attribution, version, GPL notice and license/source links |
 | Onboarding | Remote-focused Next and Finish actions, permissions, Back to welcome |
 
@@ -73,7 +76,11 @@ Use D-pad to move, Select to activate, and Back to return. The home header is
 outside scrolling content. Back from focused home content returns to the active
 header button; root Back should leave the app. Browse cards remember their
 focus target and list state when returning from details; section state is saved.
-Search supports a system TV keyboard without requiring voice services. Dialogs
+Search supports a system TV keyboard without requiring voice services. Settings
+and Accounts are separate destinations; Back returns through Settings to the
+previous home header focus. Changing the active account restarts the store after
+DB and preference reconciliation. Sign-in cannot be dismissed while credentials
+are being exchanged or saved. Dialogs
 provide explicit actions. Install requires system permission and confirmation;
 there is no silent-install promise.
 
@@ -87,8 +94,10 @@ there is no silent-install promise.
   overscan, focused card scale, long translations, RTL, and larger text.
 - Capture the fork and the reference on the same TV and viewport before claiming
   visual fidelity. Resource inspection alone is insufficient.
-- Personal-account setup, settings parity, and optional tracker/permission-change
-  warning dialogs need further TV work; new sessions currently use anonymous login.
+- Validate personal Google sign-in and supported microG device-account consent
+  on actual TV firmware, including a missing WebView, denied consent, and network
+  errors. Anonymous sign-in remains available. Advanced settings and optional
+  tracker/permission-change warning dialogs still need TV work.
 
 Build/lint/unit checks and instrumentation-test compilation are separate from
 device QA. See [the GitHub workflow](.github/workflows/android-tv.yml) and

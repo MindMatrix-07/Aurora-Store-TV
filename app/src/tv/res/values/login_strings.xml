@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modified for Aurora Store TV on 2026-12-07.
+     SPDX-FileCopyrightText: 2026 Aurora OSS
+     SPDX-FileCopyrightText: 2026 Aurora Store TV contributors
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="tv_google_title">Sign in with Google</string>
+    <string name="tv_google_back">Back</string>
+    <string name="tv_google_retry">Retry</string>
+    <string name="tv_google_reload">Reload</string>
+    <string name="tv_google_open_page">Google page</string>
+    <string name="tv_google_loading">Loading Google sign-in…</string>
+    <string name="tv_google_finishing">Completing sign-in… Please wait.</string>
+    <string name="tv_google_limitations">Google sign-in may require extra verification or be unavailable on this TV. Some steps need a keyboard. Anonymous access remains available from the sign-in screen.</string>
+    <string name="tv_google_remote_hint">Select Google page to enter the form, then use D-pad and Select. Move up to the header for Back or Reload. Back returns to the previous page, then leaves sign-in.</string>
+    <string name="tv_google_webview_unavailable">The Android System WebView provider is missing or stopped working. Enable or update it in device settings, then choose Retry.</string>
+    <string name="tv_google_page_error">Unable to load Google sign-in. Check your connection, then choose Retry.</string>
+    <string name="tv_google_secure_error">A secure connection to Google could not be established. Check the device date and connection, then choose Retry.</string>
+    <string name="tv_google_blocked_page">Google sign-in tried to leave the supported secure account page. Choose Retry, or Back to leave.</string>
+    <string name="tv_google_email_error">Google did not provide a valid account email. Choose Retry to sign in again.</string>
+    <string name="tv_google_auth_error">Google sign-in could not be completed. Google may have blocked the request, or the connection may have failed. Choose Retry to try again.</string>
+</resources>

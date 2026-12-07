@@ -4,12 +4,16 @@
 
 An experimental Android TV adaptation of [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore), with remote navigation, a dark store layout, app browsing, search, details, downloads, updates, and TV onboarding.
 
-**This is an early development build.** App and test APKs compile; local checks recorded 9 unit tests passed, 2 skipped, and lint with 0 errors and 212 warnings. Physical-TV testing and an exact Play Store visual match remain unverified.
+**Development build 2** adds remote-friendly Settings and Accounts screens: automatic-update modes and frequency, network/idle/battery restrictions, APK cleanup, permission shortcuts, account switching/removal, session refresh, Google web sign-in, and supported microG device accounts. Accounts and About are inside Settings to keep the top navigation compact. Search and header focus restoration are improved.
+
+Local checks: **21 tests passed, 2 skipped; lint 0 errors and 219 warnings**. App and test APKs build successfully.
+
+This is an early development build. Google sign-in depends on the device's WebView and Google accepting the flow; it has not been verified on a TV. See [FORK.md](FORK.md) for build checks and known limits.
 
 Remaining development includes:
 
-- Physical-TV testing of remote focus, Back navigation, authentication, installation, and updates.
-- Personal-account setup and full TV settings.
+- Physical-TV testing of remote focus, Back navigation, account consent, authentication, installation, and updates.
+- Advanced settings parity, including installer selection, device/locale profiles, and optional tracker/permission-change warnings.
 - Visual refinement against captured reference screens, accessibility, translations, and overscan checks.
 - Fork-owned release signing and distribution, followed by a TV self-update feed.
 

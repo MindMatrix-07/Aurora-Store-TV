@@ -34,6 +34,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.tv.material3.Button
@@ -46,16 +48,15 @@ import com.aurora.store.R
 import com.aurora.store.data.model.ViewState
 import com.aurora.store.viewmodel.homestream.StreamViewModel
 
-private enum class HomeSection(@StringRes val title: Int) {
+internal enum class HomeSection(@StringRes val title: Int) {
     SEARCH(R.string.action_search),
     APPS(R.string.title_apps),
     GAMES(R.string.title_games),
-    UPDATES(R.string.title_updates),
-    ABOUT(R.string.title_about)
+    UPDATES(R.string.title_updates)
 }
 
 @Composable
-fun HomeScreen(onAppClick: (String) -> Unit) {
+fun HomeScreen(onAppClick: (String) -> Unit, onSettings: () -> Unit = {}) {
     var section by rememberSaveable { mutableStateOf(HomeSection.APPS) }
     val sectionState = rememberSaveableStateHolder()
     var lastAppFocus by rememberSaveable { mutableStateOf<String?>(null) }
@@ -64,7 +65,10 @@ fun HomeScreen(onAppClick: (String) -> Unit) {
     val appsState by appsViewModel.liveData.observeAsState()
     val gamesState by gamesViewModel.liveData.observeAsState()
     val tabFocus = remember { HomeSection.entries.associateWith { FocusRequester() } }
+    val settingsFocus = remember { FocusRequester() }
     var contentFocused by remember { mutableStateOf(false) }
+    var lastHeaderFocus by rememberSaveable { mutableStateOf(HomeSection.APPS.name) }
+    var restoreContent by rememberSaveable { mutableStateOf(false) }
 
     // Check the ViewModel instead of saving a loaded flag which outlives data after process death.
     LaunchedEffect(section) {
@@ -83,62 +87,45 @@ fun HomeScreen(onAppClick: (String) -> Unit) {
         }
     }
     LaunchedEffect(Unit) {
-        if (lastAppFocus == null ||
+        if (!restoreContent ||
+            lastAppFocus == null ||
             section == HomeSection.SEARCH ||
-            section == HomeSection.UPDATES ||
-            section == HomeSection.ABOUT
+            section == HomeSection.UPDATES
         ) {
-            tabFocus.getValue(section).requestFocus()
+            if (lastHeaderFocus == "settings") {
+                settingsFocus.requestFocus()
+            } else {
+                val lastTab =
+                    HomeSection.entries.firstOrNull { it.name == lastHeaderFocus } ?: section
+                tabFocus.getValue(lastTab).requestFocus()
+            }
         }
     }
     BackHandler(enabled = contentFocused) { tabFocus.getValue(section).requestFocus() }
 
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 48.dp, vertical = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.tv_brand),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.weight(1f)
-            )
-            HomeSection.entries.forEach { item ->
-                Button(
-                    onClick = { section = item },
-                    modifier = Modifier.focusRequester(tabFocus.getValue(item)),
-                    colors = ButtonDefaults.colors(
-                        containerColor = if (item ==
-                            section
-                        ) {
-                            MaterialTheme.colorScheme.surfaceVariant
-                        } else {
-                            MaterialTheme.colorScheme.background
-                        },
-                        contentColor = if (item == section) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
-                        focusedContainerColor = MaterialTheme.colorScheme.primary,
-                        focusedContentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    Text(text = stringResource(item.title))
-                }
-            }
-        }
+        HomeTopNavigation(
+            section = section,
+            tabFocus = tabFocus,
+            settingsFocus = settingsFocus,
+            onHeaderFocus = {
+                lastHeaderFocus = it
+                restoreContent = false
+            },
+            onSection = { section = it },
+            onSettings = onSettings
+        )
         Box(
             modifier = Modifier.weight(1f).fillMaxWidth()
-                .onFocusChanged { contentFocused = it.hasFocus }.focusGroup()
+                .onFocusChanged {
+                    contentFocused = it.hasFocus
+                    if (it.hasFocus) restoreContent = true
+                }.focusGroup()
         ) {
             sectionState.SaveableStateProvider(section.name) {
                 when (section) {
                     HomeSection.SEARCH -> SearchSection(onAppClick = onAppClick)
                     HomeSection.UPDATES -> UpdatesSection(onAppClick = onAppClick)
-                    HomeSection.ABOUT -> AboutSection()
                     HomeSection.APPS, HomeSection.GAMES -> {
                         val category = if (section ==
                             HomeSection.APPS
@@ -164,7 +151,7 @@ fun HomeScreen(onAppClick: (String) -> Unit) {
                                 onAppClick = { onAppClick(it.packageName) },
                                 onLoadMore = { viewModel.observe(category) },
                                 onLoadCluster = { viewModel.observeCluster(category, it) },
-                                restoreFocusKey = lastAppFocus,
+                                restoreFocusKey = if (restoreContent) lastAppFocus else null,
                                 onFocusKeyChanged = { lastAppFocus = it }
                             )
                             is ViewState.Error -> TvStatus(
@@ -181,6 +168,57 @@ fun HomeScreen(onAppClick: (String) -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun HomeTopNavigation(
+    section: HomeSection,
+    tabFocus: Map<HomeSection, FocusRequester>,
+    settingsFocus: FocusRequester,
+    onHeaderFocus: (String) -> Unit,
+    onSection: (HomeSection) -> Unit,
+    onSettings: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 48.dp, vertical = 20.dp)
+            .focusGroup(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = stringResource(R.string.tv_brand),
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f)
+        )
+        HomeSection.entries.forEach { item ->
+            Button(
+                onClick = { onSection(item) },
+                modifier = Modifier.focusRequester(tabFocus.getValue(item))
+                    .onFocusChanged { if (it.isFocused) onHeaderFocus(item.name) }
+                    .semantics { selected = item == section },
+                colors = ButtonDefaults.colors(
+                    containerColor = if (item == section) {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.background
+                    },
+                    contentColor = if (item == section) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    focusedContainerColor = MaterialTheme.colorScheme.primary,
+                    focusedContentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) { Text(stringResource(item.title)) }
+        }
+        Button(
+            onClick = onSettings,
+            modifier = Modifier.focusRequester(settingsFocus)
+                .onFocusChanged { if (it.isFocused) onHeaderFocus("settings") }
+        ) { Text(stringResource(R.string.title_settings)) }
     }
 }
 

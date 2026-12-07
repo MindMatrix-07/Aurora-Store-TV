@@ -40,8 +40,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -56,6 +54,8 @@ class SearchViewModel @Inject constructor(
     val suggestions = _suggestions.asStateFlow()
     private var searchJob: Job? = null
     private var suggestionJob: Job? = null
+    var lastQuery: String? = null
+        private set
 
     private val searchFilter = MutableStateFlow(SearchFilter())
     private val _apps = MutableStateFlow<PagingData<App>>(PagingData.empty())
@@ -78,12 +78,13 @@ class SearchViewModel @Inject constructor(
 
     fun search(query: String) {
         searchJob?.cancel()
+        lastQuery = query
         var cursor: BundleCursor? = null
 
         fun StreamBundle.flatApps(): List<App> =
             clusters.flatMap { it.apps }.distinctBy { app -> app.packageName }
 
-        searchJob = manualPager { page ->
+        val results = manualPager { page ->
             val items = try {
                 val bundle = when (page) {
                     1 -> webPlayClient.search.results(query)
@@ -104,9 +105,10 @@ class SearchViewModel @Inject constructor(
             }
             PageResult(items)
         }.flow.distinctUntilChanged()
-            .cachedIn(viewModelScope)
-            .onEach { _apps.value = it }
-            .launchIn(viewModelScope)
+        // Cache in the query's own scope so replacing it also cancels its paging producer.
+        searchJob = viewModelScope.launch {
+            results.cachedIn(this).collect { _apps.value = it }
+        }
     }
 
     private suspend fun appForPackageName(query: String): App? {

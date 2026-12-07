@@ -36,6 +36,25 @@ including drafting these documents and the CI workflow. Maintainers remain
 responsible for reviewing, testing, and approving changes; AI assistance is
 not evidence of correctness or legal verification.
 
+## Development build 2
+
+The TV flavor now has its own version code 78 and version suffix `-tv-dev.2`.
+Core update preferences and permission shortcuts are accessible through Settings.
+Accounts supports session refresh, additions, active-account changes, removal,
+and sign-out with confirmations. Active-account changes reconcile the DB and
+legacy preferences before restarting the TV launcher so old catalog state is
+not retained. Personal Google login reuses Aurora's existing authentication
+helpers through a TV WebView screen or supported microG device accounts.
+The web flow checks the exact HTTPS Google account origin before reading login
+results, adds no credential logging, keeps tokens out of UI state, and reports unavailable
+WebView or failed sign-in. Live Google/microG login remains device-unverified.
+
+The header keeps four browsing tabs and Settings, with Accounts/About nested
+inside Settings. Focus restoration and recovery of a search after process death
+are improved. Query cancellation also cancels the old paging producer. New
+unit and instrumentation tests cover update scheduling, login input validation,
+header navigation, and settings controls. AI assistance continues to be used.
+
 ## Identity, attribution, and signing
 
 This fork is not an official Aurora OSS or Google release. Google, Google Play,
@@ -76,6 +95,31 @@ Upstream defaults remain unchanged for the other flavors. This concerns updates
 to the store itself, not updates to apps managed through the store.
 
 ## Build and checks
+
+### Development build 2 validation
+
+Validated on 2026-12-07: version `4.8.5-tv-dev.2`, version code 78, package
+`com.aurora.store.tv.debug`, minimum SDK 23. Both the app APK and its
+instrumentation-test APK built successfully. Unit tests: **21 passed, 2 skipped**
+(the skipped tests require a Play-served frosting fixture). Android lint passed
+offline with **0 errors and 219 warnings**. Kotlin style and REUSE checks passed;
+REUSE covers 1,506 source/document files. The APK signature verifies with the
+existing public AOSP test key, allowing updates over the initial debug build.
+
+APK SHA-256: `9ce2f5ff6140d7e68c9ed705f6c424844a928702856ca1d4befc7c7ab68a0c18`.
+Local deliverables are `dist/aurora-store-tv-dev2-debug.apk` and
+`dist/aurora-store-tv-dev2-source.zip`. The snapshot contains the tested source;
+its build uses the recorded Git metadata plus these working-tree changes.
+Instrumentation tests compiled but were not executed because no TV/emulator is
+connected. Google WebView sign-in, microG consent, restart behavior, and visual
+focus still require validation on TV firmware. No production release is claimed.
+
+The GitHub workflow also overrides setup-android's default package list with
+`platform-tools`; the first remote run failed trying to install the retired
+`tools` package before reaching compilation. The updated workflow is subject to
+its next GitHub Actions run.
+
+### Initial development build
 
 Local validation on 2026-12-07 produced a signed TV debug APK. Its package is
 `com.aurora.store.tv.debug`, version `4.8.5-tv` (77), minimum SDK 23.

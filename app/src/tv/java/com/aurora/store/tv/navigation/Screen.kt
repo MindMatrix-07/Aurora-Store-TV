@@ -25,5 +25,17 @@ sealed class Screen : NavKey {
     data object Home : Screen()
 
     @Serializable
+    data object Settings : Screen()
+
+    @Serializable
+    data object Accounts : Screen()
+
+    @Serializable
+    data object About : Screen()
+
+    @Serializable
+    data class GoogleLogin(val addAccount: Boolean = false) : Screen()
+
+    @Serializable
     data class AppDetails(val packageName: String) : Screen()
 }
