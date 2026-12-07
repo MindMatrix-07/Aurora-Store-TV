@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Aurora Store TV contributors
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="app_name">Aurora Store TV</string>
+    <string name="tv_app_name">Aurora Store TV</string>
+    <string name="tv_fork_notice">Independent Aurora Store TV fork. Based on Aurora OSS work by Rahul Kumar Patel, The Calyx Institute and contributors. Modified on 7 December 2026. Not affiliated with Google or endorsed by Aurora OSS.</string>
+    <string name="tv_license_notice">Free software under GNU GPL version 3 or later. You may copy, modify and redistribute it under that license. Provided without warranty. The corresponding source for this fork must accompany its releases.</string>
+    <string name="tv_upstream_source">Original Aurora Store source</string>
+    <string name="tv_brand">aurora</string>
+    <string name="tv_featured">Featured on Aurora</string>
+    <string name="tv_discover">Discover your next favourite</string>
+    <string name="tv_discover_description">Explore apps and games for your big screen.</string>
+    <string name="tv_view_app">View app</string>
+    <string name="tv_search_description">Find apps, games or a package name</string>
+    <string name="tv_search_prompt">Search for something you love</string>
+    <string name="tv_search_empty">No apps found. Try another search.</string>
+    <string name="tv_load_error">Unable to load apps. Check your connection and try again.</string>
+    <string name="tv_more_apps">Load more apps</string>
+    <string name="tv_more_row">More in %1$s</string>
+    <string name="tv_remote_hint">Use your remote to explore · Select to open</string>
+</resources>

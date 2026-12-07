@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2026 Aurora OSS
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -319,6 +320,10 @@ class UpdateWorker @AssistedInject constructor(
      * code. Best-effort: any failure logs and yields no update.
      */
     private suspend fun getSelfUpdate(): App? = withContext(Dispatchers.IO) {
+        // The independent TV package cannot install official Aurora-signed phone updates.
+        // Fork releases are distributed separately until a fork-owned feed is configured.
+        if (BuildConfig.FLAVOR == "tv") return@withContext null
+
         val updateUrl = when (BuildType.CURRENT) {
             BuildType.RELEASE -> Constants.UPDATE_URL_VANILLA
             BuildType.NIGHTLY -> Constants.UPDATE_URL_NIGHTLY

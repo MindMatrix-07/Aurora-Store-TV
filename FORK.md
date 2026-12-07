@@ -1,0 +1,177 @@
+# Aurora Store TV fork
+
+Modified on **2026-12-07** by the Aurora Store TV fork contributors.
+This is an independent, modified fork of Aurora Store, distributed under
+**GPL-3.0-or-later**. The retained [LICENSE](LICENSE) contains GPL version 3;
+the upstream SPDX notices specify the option to use a later version.
+
+## Provenance and modifications
+
+Upstream repository: <https://gitlab.com/AuroraOSS/AuroraStore.git>.
+These are the exact locally recorded upstream commits, resolved with
+`git rev-parse` on 2026-12-07, rather than claims about the latest remote state:
+
+| Reference | Commit | Role |
+| --- | --- | --- |
+| `upstream/master` | `bcd6a76bf5131e9ef12615bfb008fb7483ad2621` | Imported base of this fork's current master |
+| `upstream/feat/tv-variant` | `837fbe895e9ce5a80c91e4274c2f9b6498902043` | Source of the TV flavor being ported |
+
+```powershell
+git rev-parse upstream/master
+git rev-parse upstream/feat/tv-variant
+```
+
+The fork ports the upstream TV flavor onto the current base and APIs, with
+a dark Play Store style interface, top navigation, featured app, browsing rows,
+search, details, downloads, updates, permission handling, and About notices.
+It also routes notification entry points into TV screens and disables the
+official phone self-update feed for the independent TV package. It also fixes
+the storage-settings fallback below Android 11 and migrates existing locale
+tests to the current language APIs. This is an
+initial TV implementation; device QA and full phone-feature parity remain
+outstanding. See [the design notes](android%20tv%20play%20store%20design.md).
+
+AI disclosure: OpenAI Codex assistance is used for this fork's development,
+including drafting these documents and the CI workflow. Maintainers remain
+responsible for reviewing, testing, and approving changes; AI assistance is
+not evidence of correctness or legal verification.
+
+## Identity, attribution, and signing
+
+This fork is not an official Aurora OSS or Google release. Google, Google Play,
+Aurora OSS, and the upstream Aurora Store maintainers do not sponsor or endorse
+this fork; names and visual references do not imply affiliation or approval.
+The upstream README below the fork notice is retained for project history and
+attribution. Its download links, support channels, and certificate fingerprints
+describe upstream, not this fork. **No official upstream release fingerprint
+applies to this fork.**
+
+The TV release application ID is `com.aurora.store.tv`. With the current Gradle
+debug suffix, `tvDebug` installs as `com.aurora.store.tv.debug`; the source
+namespace remains `com.aurora.store`.
+
+Use a fork-owned private release signing key for releases, retain it securely
+for compatible updates, and publish the fork release certificate's SHA-256
+fingerprint with each distribution. The existing release configuration reads
+the root `signing.properties` file (`KEY_ALIAS`, `KEY_PASSWORD`, `STORE_FILE`;
+the current configuration uses `KEY_PASSWORD` for both key and store passwords).
+Keep signing credentials and private keystores out of version control and CI
+artifacts. Never use upstream release credentials or the bundled public AOSP
+test key for fork releases. Current debug builds use that public test key and
+are for testing only; CI does not provision a release signing key.
+
+Retain upstream copyrights, author attributions, SPDX headers, REUSE metadata,
+license texts, and warranty notices, including credits to Aurora OSS, Rahul
+Kumar Patel, The Calyx Institute, translators, and other credited contributors.
+Fork notices supplement those credits and do not replace them.
+
+## Updating the TV fork
+
+The TV flavor's self-update worker skips the official Aurora phone update feed
+because its APKs have a different package identity and signing certificate.
+Until a fork-owned update feed is implemented, install TV fork updates manually
+from the fork's distribution location. Use an APK with the same application ID
+and signing certificate as the installed fork build for an in-place update.
+Upstream defaults remain unchanged for the other flavors. This concerns updates
+to the store itself, not updates to apps managed through the store.
+
+## Build and checks
+
+Local validation on 2026-12-07 produced a signed TV debug APK. Its package is
+`com.aurora.store.tv.debug`, version `4.8.5-tv` (77), minimum SDK 23.
+The APK signature and merged TV launcher manifest were verified. The unit-test
+reports contain 9 passed tests and 2 skipped frosting-fixture tests. Kotlin
+style checks passed, and REUSE found copyright/license information for all
+1,492 files. Android lint passed offline with **0 errors and 212 warnings**,
+and the instrumentation-test APK compiled successfully. The combined app build,
+test-APK build, unit-test, and lint invocation completed successfully. No TV or
+emulator is connected; instrumentation-test execution,
+end-to-end authentication/install behavior, and visual fidelity are unverified.
+
+The initial build needed JDK 21 installed. A later combined verification run
+exhausted native memory after APK generation and unit tests. On constrained
+machines use a single worker, compile Kotlin in-process, and allow a 512 MB
+JVM code cache; local offline lint
+avoids unrelated online dependency-version lookups. These are execution options,
+not lowered compiler or lint requirements.
+
+Install JDK 21 and Android SDK command-line tools. Set `JAVA_HOME` to JDK 21
+and configure the SDK through `ANDROID_HOME` or an untracked `local.properties`.
+The inspected project targets and compiles SDK 37 with minor API level 0.
+It does not explicitly set `buildToolsVersion`; this fork's CI explicitly
+installs Build Tools 37.0.0 alongside platform 37 and platform tools:
+
+```powershell
+sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+sdkmanager --licenses
+.\gradlew :app:assembleTvDebug lintTvDebug testTvDebugUnitTest
+```
+
+Use the checked-in Gradle wrapper. On Linux, the equivalent invocation is
+`bash ./gradlew :app:assembleTvDebug :app:lintTvDebug :app:testTvDebugUnitTest`.
+Successful builds write the APK under `app/build/outputs/apk/tv/debug/`; lint reports are under
+`app/build/reports/`, unit-test HTML under
+`app/build/reports/tests/testTvDebugUnitTest/`, and test XML under
+`app/build/test-results/testTvDebugUnitTest/`.
+
+[GitHub TV CI](.github/workflows/android-tv.yml) runs on pushes, pull requests,
+and manual dispatch. It builds, lints, tests, and uploads debug APKs with the
+matching tracked source snapshot, plus available reports even after a failed
+check. It does not publish releases. CI artifacts expire after 14 days; that
+temporary retention is not a source-hosting plan for later redistributions.
+
+For lower memory use on Windows:
+
+```powershell
+.\gradlew :app:assembleTvDebug :app:assembleTvDebugAndroidTest :app:testTvDebugUnitTest :app:lintTvDebug --no-daemon --max-workers=1 '-Dorg.gradle.jvmargs=-Xmx1536m -XX:ActiveProcessorCount=2 -XX:ReservedCodeCacheSize=512m' '-Pkotlin.compiler.execution.strategy=in-process'
+```
+
+The local source snapshot contains the working-tree changes based on the
+recorded upstream commit; it is not a tagged fork release. Commit and review
+those changes before publishing a release. A source ZIP excludes `.git`; after
+extracting, initialize a Git repository and make a local commit before invoking
+the wrapper, because the upstream build reads Git metadata. That local commit
+changes build metadata; the ZIP is a buildable source snapshot, not a claim of
+byte-for-byte reproducibility.
+
+The tested debug APK has SHA-256 `3e1ed4bcd950376c1db917c7bcb14cf5c4811bcdc2498953c158ceaae1fc7e69`
+and is signed with the bundled public AOSP test key. It is a testing artifact,
+not a privately signed production release. The supplied
+`dist/aurora-store-tv-source.zip` captures its source files and these documents.
+
+## Redistributing source and APKs
+
+The following operational guidance is based on the retained LICENSE, especially
+sections 1, 4, 5, and 6. It is not a legal verification of this fork.
+
+1. Keep LICENSE, LICENSES/, applicable third-party licenses, copyright and SPDX
+   notices, attribution, and warranty disclaimers with source distributions.
+   License the covered modified work as a whole under GPL-3.0-or-later; preserve
+   applicable licenses for separately licensed components. Keep prominent
+   modification notices and dates current, including notices in modified files
+   where appropriate. Preserve applicable interactive legal notices.
+2. For every distributed APK, record the exact fork commit and any additional
+   patches, and provide its complete machine-readable Corresponding Source:
+   the modified source, required interfaces, build and installation scripts,
+   wrapper, dependency/version information, and instructions needed to generate,
+   install, and run the covered work. An upstream-only link or a moving branch
+   is not the source for a modified APK. Include any required source that is not
+   present in a plain Git archive; review dependencies and generated inputs.
+3. For network downloads, use the section 6(d) route: offer equivalent access to
+   that Corresponding Source at no further charge through the same download
+   location, or place clear directions beside the APK to an equivalent source
+   download on another server. Keep that source available for as long as the
+   license requires. Attach a versioned source archive and LICENSE beside every
+   manually published fork APK, and identify its exact commit. A CI artifact
+   includes a `git archive` snapshot, but maintainers must check completeness
+   before redistributing it and preserve source access beyond artifact expiry.
+4. If distributing physical products or media, or using another distribution
+   method, follow the applicable section 6 provisions rather than assuming the
+   network-download procedure covers it. Supply Installation Information when
+   section 6's User Product conditions apply. Do not impose additional
+   restrictions on recipients' GPL rights.
+
+Release signing and a distinct package name do not replace these source and
+notice obligations. This documentation does not certify license compliance,
+trademark clearance, or permission to redistribute Google Play content or
+third-party apps; their separate terms are not granted by this fork's GPL.

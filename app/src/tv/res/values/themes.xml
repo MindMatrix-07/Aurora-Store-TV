@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Aurora Store TV contributors
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <style name="AppTheme.TV" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">#101318</item>
+        <item name="android:colorAccent">#A8C7FA</item>
+        <item name="android:navigationBarColor">#101318</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

@@ -12,6 +12,12 @@
 version = 1
 
 [[annotations]]
+path = ["FORK.md", "README.md", "android tv play store design.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Aurora Store TV fork contributors"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
 path = [
     ".gitlab/**",
     "fastlane/**",

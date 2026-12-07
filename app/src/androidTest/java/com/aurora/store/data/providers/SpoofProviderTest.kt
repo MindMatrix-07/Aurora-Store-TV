@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2026 Aurora OSS
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -6,6 +7,8 @@
 package com.aurora.store.data.providers
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.aurora.extensions.withPlayRegion
+import com.aurora.store.util.Preferences
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -28,30 +31,47 @@ class SpoofProviderTest {
     @Inject
     lateinit var spoofProvider: SpoofProvider
 
+    private lateinit var originalLanguages: String
+
     @Before
     fun setup() {
         hiltAndroidRule.inject()
+        originalLanguages = Preferences.getString(
+            spoofProvider.context,
+            Preferences.PREFERENCE_LANGUAGES
+        )
+        spoofProvider.setLanguages(listOf(Locale.US))
+        spoofProvider.removeSpoofDeviceProperties()
     }
 
     @After
     fun tearDown() {
-        spoofProvider.removeSpoofLocale()
+        Preferences.putString(
+            spoofProvider.context,
+            Preferences.PREFERENCE_LANGUAGES,
+            originalLanguages
+        )
         spoofProvider.removeSpoofDeviceProperties()
     }
 
     @Test
     fun testSpoofingDeviceLocale() {
-        assertThat(spoofProvider.isLocaleSpoofEnabled).isFalse()
+        assertThat(spoofProvider.languages).containsExactly(Locale.US)
+        assertThat(spoofProvider.locale).isEqualTo(Locale.US)
 
-        spoofProvider.setSpoofLocale(Locale.JAPAN)
-        assertThat(spoofProvider.isLocaleSpoofEnabled).isTrue()
-        assertThat(spoofProvider.locale == Locale.JAPAN).isTrue()
+        spoofProvider.setLanguages(listOf(Locale.JAPAN, Locale.US))
+        assertThat(spoofProvider.languages).containsExactly(Locale.JAPAN, Locale.US).inOrder()
+        assertThat(spoofProvider.locale).isEqualTo(Locale.JAPAN)
     }
 
     @Test
     fun testSpoofingDeviceLocaleDropsRegionUnknownToPlay() {
-        spoofProvider.setSpoofLocale(Locale.forLanguageTag("es-419"))
+        val locale = Locale.forLanguageTag("es-419")
+        spoofProvider.setLanguages(listOf(locale, Locale.JAPAN))
+        assertThat(locale.withPlayRegion()).isEqualTo(Locale.forLanguageTag("es"))
         assertThat(spoofProvider.locale).isEqualTo(Locale.forLanguageTag("es"))
+        assertThat(spoofProvider.languages)
+            .containsExactly(locale.withPlayRegion(), Locale.JAPAN).inOrder()
     }
 
     @Test

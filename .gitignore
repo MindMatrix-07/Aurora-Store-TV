@@ -5,6 +5,7 @@
 
 # Built application files
 *.apk
+*.apkm
 *.ap_
 
 # Files for the Dalvik VM
@@ -45,11 +46,13 @@ app/nightly/*
 app/vanilla/*
 app/huawei/*
 app/preload/*
+app/tv/*
 
 
 #Exclude signing configurations & keystore
 signing.properties
 *.keystore
+*.jks
 
 
 .kotlin/*

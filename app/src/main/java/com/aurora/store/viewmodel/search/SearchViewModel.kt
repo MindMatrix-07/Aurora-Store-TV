@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2026 Aurora OSS
  * SPDX-FileCopyrightText: 2021 Rahul Kumar Patel <whyorean@gmail.com>
  * SPDX-FileCopyrightText: 2025 The Calyx Institute
@@ -30,7 +31,10 @@ import com.aurora.store.data.paging.GenericPagingSource.Companion.manualPager
 import com.aurora.store.data.providers.AuthProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -50,6 +54,8 @@ class SearchViewModel @Inject constructor(
 
     private val _suggestions = MutableStateFlow<List<SearchSuggestion>>(emptyList())
     val suggestions = _suggestions.asStateFlow()
+    private var searchJob: Job? = null
+    private var suggestionJob: Job? = null
 
     private val searchFilter = MutableStateFlow(SearchFilter())
     private val _apps = MutableStateFlow<PagingData<App>>(PagingData.empty())
@@ -71,12 +77,13 @@ class SearchViewModel @Inject constructor(
     }
 
     fun search(query: String) {
+        searchJob?.cancel()
         var cursor: BundleCursor? = null
 
         fun StreamBundle.flatApps(): List<App> =
             clusters.flatMap { it.apps }.distinctBy { app -> app.packageName }
 
-        manualPager { page ->
+        searchJob = manualPager { page ->
             val items = try {
                 val bundle = when (page) {
                     1 -> webPlayClient.search.results(query)
@@ -115,10 +122,20 @@ class SearchViewModel @Inject constructor(
     }
 
     fun fetchSuggestions(query: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            _suggestions.value = webPlayClient.search.suggestions(query)
-                .filter { it.title.isNotBlank() }
-                .take(5)
+        suggestionJob?.cancel()
+        _suggestions.value = emptyList()
+        if (query.isBlank()) return
+        suggestionJob = viewModelScope.launch(Dispatchers.IO) {
+            delay(250)
+            try {
+                _suggestions.value = webPlayClient.search.suggestions(query)
+                    .filter { it.title.isNotBlank() }
+                    .take(5)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Log.w(TAG, "Search suggestions unavailable", exception)
+            }
         }
     }
 

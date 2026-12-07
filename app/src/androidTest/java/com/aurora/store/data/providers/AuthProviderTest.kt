@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2026 Aurora OSS
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -6,8 +7,10 @@
 package com.aurora.store.data.providers
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.aurora.extensions.withPlayRegion
 import com.aurora.gplayapi.device.DeviceProfile
 import com.aurora.gplayapi.device.DeviceRegistry
+import com.aurora.store.util.Preferences
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -34,11 +37,16 @@ class AuthProviderTest {
     lateinit var spoofProvider: SpoofProvider
 
     private lateinit var devices: List<Properties>
+    private lateinit var originalLanguages: String
 
     @Before
     fun setup() {
         hiltAndroidRule.inject()
-        spoofProvider.removeSpoofLocale()
+        originalLanguages = Preferences.getString(
+            spoofProvider.context,
+            Preferences.PREFERENCE_LANGUAGES
+        )
+        spoofProvider.setLanguages(listOf(Locale.US))
         spoofProvider.removeSpoofDeviceProperties()
         devices = spoofProvider.availableSpoofDeviceProperties
         assertThat(devices.size).isAtLeast(2)
@@ -46,7 +54,11 @@ class AuthProviderTest {
 
     @After
     fun tearDown() {
-        spoofProvider.removeSpoofLocale()
+        Preferences.putString(
+            spoofProvider.context,
+            Preferences.PREFERENCE_LANGUAGES,
+            originalLanguages
+        )
         spoofProvider.removeSpoofDeviceProperties()
     }
 
@@ -58,7 +70,7 @@ class AuthProviderTest {
         spoofProvider.setSpoofDeviceProperties(devices.first())
 
         assertThat(
-            authProvider.matchesActiveSpoof(deviceFor(devices.first()), Locale.getDefault())
+            authProvider.matchesActiveSpoof(deviceFor(devices.first()), Locale.US)
         ).isTrue()
     }
 
@@ -67,27 +79,27 @@ class AuthProviderTest {
         spoofProvider.setSpoofDeviceProperties(devices.first())
 
         assertThat(
-            authProvider.matchesActiveSpoof(deviceFor(devices.last()), Locale.getDefault())
+            authProvider.matchesActiveSpoof(deviceFor(devices.last()), Locale.US)
         ).isFalse()
     }
 
     @Test
     fun sessionBuiltBeforeTheSpoofWasEnabledIsRejected() {
         val native = deviceFor(spoofProvider.deviceProperties)
-        assertThat(authProvider.matchesActiveSpoof(native, Locale.getDefault())).isTrue()
+        assertThat(authProvider.matchesActiveSpoof(native, Locale.US)).isTrue()
 
         spoofProvider.setSpoofDeviceProperties(devices.first())
 
-        assertThat(authProvider.matchesActiveSpoof(native, Locale.getDefault())).isFalse()
+        assertThat(authProvider.matchesActiveSpoof(native, Locale.US)).isFalse()
     }
 
     @Test
     fun sessionBuiltForAnotherLocaleIsRejected() {
         spoofProvider.setSpoofDeviceProperties(devices.first())
-        spoofProvider.setSpoofLocale(Locale.JAPAN)
+        spoofProvider.setLanguages(listOf(Locale.JAPAN, Locale.US))
 
         assertThat(
-            authProvider.matchesActiveSpoof(deviceFor(devices.first()), Locale.getDefault())
+            authProvider.matchesActiveSpoof(deviceFor(devices.first()), Locale.US)
         ).isFalse()
         assertThat(
             authProvider.matchesActiveSpoof(deviceFor(devices.first()), Locale.JAPAN)
@@ -95,7 +107,18 @@ class AuthProviderTest {
     }
 
     @Test
+    fun sessionLocaleMustMatchThePlayNormalizedPrimaryLanguage() {
+        spoofProvider.setSpoofDeviceProperties(devices.first())
+        val locale = Locale.forLanguageTag("es-419")
+        spoofProvider.setLanguages(listOf(locale, Locale.US))
+        val device = deviceFor(devices.first())
+
+        assertThat(authProvider.matchesActiveSpoof(device, locale)).isFalse()
+        assertThat(authProvider.matchesActiveSpoof(device, locale.withPlayRegion())).isTrue()
+    }
+
+    @Test
     fun sessionWithoutDeviceInfoIsRejected() {
-        assertThat(authProvider.matchesActiveSpoof(null, Locale.getDefault())).isFalse()
+        assertThat(authProvider.matchesActiveSpoof(null, Locale.US)).isFalse()
     }
 }

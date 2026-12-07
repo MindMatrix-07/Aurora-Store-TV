@@ -1,3 +1,28 @@
+> **Unofficial Aurora Store TV fork (modified 2026-12-07).** See [FORK.md](FORK.md) for exact upstream commits, modifications, AI disclosure, build instructions, licensing, and fork signing. No Google or Aurora OSS endorsement. The upstream README is preserved below; its downloads and official release fingerprints do not apply to this fork.
+
+# Aurora Store TV — work in progress
+
+An experimental Android TV adaptation of [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore), with remote navigation, a dark store layout, app browsing, search, details, downloads, updates, and TV onboarding.
+
+**This is an early development build.** App and test APKs compile; local checks recorded 9 unit tests passed, 2 skipped, and lint with 0 errors and 212 warnings. Physical-TV testing and an exact Play Store visual match remain unverified.
+
+Remaining development includes:
+
+- Physical-TV testing of remote focus, Back navigation, authentication, installation, and updates.
+- Personal-account setup and full TV settings.
+- Visual refinement against captured reference screens, accessibility, translations, and overscan checks.
+- Fork-owned release signing and distribution, followed by a TV self-update feed.
+
+Build the TV debug APK with JDK 21 and Android SDK 37:
+
+```sh
+bash ./gradlew :app:assembleTvDebug
+```
+
+The APK is written to `app/build/outputs/apk/tv/debug/`. See [FORK.md](FORK.md) for complete build and republishing instructions, and [the TV design notes](android%20tv%20play%20store%20design.md) for scope and reference evidence. The GitHub Actions workflow builds debug APKs and checks the source; it does not publish production releases.
+
+## Original upstream README
+
 # Aurora Store
 
 Aurora Store enables you to search and download apps from the official Google Play store. You can check app descriptions, screenshots, updates, reviews, and download the APK directly from Google Play to your device. 

@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2021 Aurora OSS
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -19,7 +20,6 @@ import android.graphics.drawable.Drawable
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
-import androidx.annotation.RequiresApi
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.getSystemService
 import androidx.core.content.pm.PackageInfoCompat
@@ -241,8 +241,13 @@ object PackageUtil {
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.R)
     fun getStorageManagerIntent(context: Context): Intent {
+        if (!isRAndAbove) {
+            return Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                "package:${BuildConfig.APPLICATION_ID}".toUri()
+            )
+        }
         val intent = Intent(
             Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
             "package:${BuildConfig.APPLICATION_ID}".toUri()

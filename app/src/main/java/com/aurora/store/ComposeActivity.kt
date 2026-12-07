@@ -1,10 +1,12 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2026 Aurora OSS
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 package com.aurora.store
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
@@ -55,6 +57,12 @@ class ComposeActivity : FragmentActivity() {
         MigrationReceiver.runMigrationsIfRequired(this)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+
+        if (BuildConfig.FLAVOR == "tv") {
+            startActivity(Intent(intent).setClassName(this, "com.aurora.store.tv.MainActivity"))
+            finish()
+            return
+        }
 
         intent.setExtrasClassLoader(Screen::class.java.classLoader)
 

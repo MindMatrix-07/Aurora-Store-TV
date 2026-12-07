@@ -1,0 +1,198 @@
+/*
+ * Modified for Aurora Store TV on 2026-12-07.
+ * SPDX-FileCopyrightText: 2026 Aurora OSS
+ * SPDX-FileCopyrightText: 2026 Aurora Store TV contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package com.aurora.store.tv.ui.home
+
+import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.tv.material3.Button
+import androidx.tv.material3.ButtonDefaults
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import com.aurora.gplayapi.model.ContentType
+import com.aurora.store.HomeStash
+import com.aurora.store.R
+import com.aurora.store.data.model.ViewState
+import com.aurora.store.viewmodel.homestream.StreamViewModel
+
+private enum class HomeSection(@StringRes val title: Int) {
+    SEARCH(R.string.action_search),
+    APPS(R.string.title_apps),
+    GAMES(R.string.title_games),
+    UPDATES(R.string.title_updates),
+    ABOUT(R.string.title_about)
+}
+
+@Composable
+fun HomeScreen(onAppClick: (String) -> Unit) {
+    var section by rememberSaveable { mutableStateOf(HomeSection.APPS) }
+    val sectionState = rememberSaveableStateHolder()
+    var lastAppFocus by rememberSaveable { mutableStateOf<String?>(null) }
+    val appsViewModel: StreamViewModel = hiltViewModel(key = "tv_stream_apps")
+    val gamesViewModel: StreamViewModel = hiltViewModel(key = "tv_stream_games")
+    val appsState by appsViewModel.liveData.observeAsState()
+    val gamesState by gamesViewModel.liveData.observeAsState()
+    val tabFocus = remember { HomeSection.entries.associateWith { FocusRequester() } }
+    var contentFocused by remember { mutableStateOf(false) }
+
+    // Check the ViewModel instead of saving a loaded flag which outlives data after process death.
+    LaunchedEffect(section) {
+        when (section) {
+            HomeSection.APPS -> if (appsState ==
+                null
+            ) {
+                appsViewModel.getStreamBundle(ContentType.APPLICATION)
+            }
+            HomeSection.GAMES -> if (gamesState ==
+                null
+            ) {
+                gamesViewModel.getStreamBundle(ContentType.GAME)
+            }
+            else -> Unit
+        }
+    }
+    LaunchedEffect(Unit) {
+        if (lastAppFocus == null ||
+            section == HomeSection.SEARCH ||
+            section == HomeSection.UPDATES ||
+            section == HomeSection.ABOUT
+        ) {
+            tabFocus.getValue(section).requestFocus()
+        }
+    }
+    BackHandler(enabled = contentFocused) { tabFocus.getValue(section).requestFocus() }
+
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 48.dp, vertical = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.tv_brand),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f)
+            )
+            HomeSection.entries.forEach { item ->
+                Button(
+                    onClick = { section = item },
+                    modifier = Modifier.focusRequester(tabFocus.getValue(item)),
+                    colors = ButtonDefaults.colors(
+                        containerColor = if (item ==
+                            section
+                        ) {
+                            MaterialTheme.colorScheme.surfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.background
+                        },
+                        contentColor = if (item == section) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                        focusedContainerColor = MaterialTheme.colorScheme.primary,
+                        focusedContentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                ) {
+                    Text(text = stringResource(item.title))
+                }
+            }
+        }
+        Box(
+            modifier = Modifier.weight(1f).fillMaxWidth()
+                .onFocusChanged { contentFocused = it.hasFocus }.focusGroup()
+        ) {
+            sectionState.SaveableStateProvider(section.name) {
+                when (section) {
+                    HomeSection.SEARCH -> SearchSection(onAppClick = onAppClick)
+                    HomeSection.UPDATES -> UpdatesSection(onAppClick = onAppClick)
+                    HomeSection.ABOUT -> AboutSection()
+                    HomeSection.APPS, HomeSection.GAMES -> {
+                        val category = if (section ==
+                            HomeSection.APPS
+                        ) {
+                            ContentType.APPLICATION
+                        } else {
+                            ContentType.GAME
+                        }
+                        val viewModel = if (section ==
+                            HomeSection.APPS
+                        ) {
+                            appsViewModel
+                        } else {
+                            gamesViewModel
+                        }
+                        val state = if (section == HomeSection.APPS) appsState else gamesState
+
+                        @Suppress("UNCHECKED_CAST")
+                        val stash = (state as? ViewState.Success<*>)?.data as? HomeStash
+                        when (state) {
+                            is ViewState.Success<*> -> StreamRows(
+                                streamBundle = stash?.get(category),
+                                onAppClick = { onAppClick(it.packageName) },
+                                onLoadMore = { viewModel.observe(category) },
+                                onLoadCluster = { viewModel.observeCluster(category, it) },
+                                restoreFocusKey = lastAppFocus,
+                                onFocusKeyChanged = { lastAppFocus = it }
+                            )
+                            is ViewState.Error -> TvStatus(
+                                message = stringResource(R.string.tv_load_error),
+                                action = stringResource(R.string.action_retry),
+                                onAction = { viewModel.getStreamBundle(category) }
+                            )
+                            ViewState.Empty -> TvStatus(stringResource(R.string.no_apps_available))
+                            else -> CircularProgressIndicator(
+                                modifier = Modifier.align(Alignment.Center)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun TvStatus(message: String, action: String? = null, onAction: () -> Unit = {}) {
+    Box(modifier = Modifier.fillMaxSize().padding(48.dp), contentAlignment = Alignment.Center) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            Text(text = message, style = MaterialTheme.typography.titleMedium)
+            if (action != null) Button(onClick = onAction) { Text(action) }
+        }
+    }
+}

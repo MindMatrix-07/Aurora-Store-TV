@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2021-2025 Rahul Kumar Patel <whyorean@gmail.com>
  * SPDX-FileCopyrightText: 2022-2025 The Calyx Institute
  * SPDX-FileCopyrightText: 2023 grrfe <grrfe@420blaze.it>
@@ -127,6 +128,13 @@ configure<ApplicationExtension> {
     flavorDimensions += "device"
 
     productFlavors {
+        create("tv") {
+            dimension = "device"
+            applicationIdSuffix = ".tv"
+            versionNameSuffix = "-tv"
+            buildConfigField("Boolean", "SHOW_ANONYMOUS_LOGIN", "true")
+        }
+
         create("vanilla") {
             isDefault = true
             dimension = "device"
@@ -271,6 +279,7 @@ dependencies {
     implementation(libs.process.phoenix)
 
     "huaweiImplementation"(libs.huawei.hms.coreservice)
+    "tvImplementation"(libs.androidx.tv.material)
 
     // LeakCanary
     debugImplementation(libs.squareup.leakcanary.android)
