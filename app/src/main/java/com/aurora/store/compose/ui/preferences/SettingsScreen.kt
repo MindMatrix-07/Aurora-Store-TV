@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2025 The Calyx Institute
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -9,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Scaffold
@@ -21,17 +23,24 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import com.aurora.store.R
 import com.aurora.store.compose.composable.TopAppBar
+import com.aurora.store.compose.composable.tvFocusOutline
 import com.aurora.store.compose.navigation.Destination
 import com.aurora.store.compose.preview.ThemePreviewProvider
 import com.aurora.store.data.model.PermissionType
 
 @Composable
-fun SettingsScreen(onNavigateTo: (Destination) -> Unit) {
-    ScreenContent(onNavigateTo = onNavigateTo)
+fun SettingsScreen(
+    onNavigateTo: (Destination) -> Unit,
+    extraSettings: LazyListScope.() -> Unit = {}
+) {
+    ScreenContent(onNavigateTo = onNavigateTo, extraSettings = extraSettings)
 }
 
 @Composable
-private fun ScreenContent(onNavigateTo: (Destination) -> Unit = {}) {
+private fun ScreenContent(
+    onNavigateTo: (Destination) -> Unit = {},
+    extraSettings: LazyListScope.() -> Unit = {}
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -46,7 +55,7 @@ private fun ScreenContent(onNavigateTo: (Destination) -> Unit = {}) {
         ) {
             item {
                 ListItem(
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.tvFocusOutline().clickable {
                         onNavigateTo(
                             Destination.PermissionRationale(PermissionType.entries.toSet())
                         )
@@ -64,7 +73,7 @@ private fun ScreenContent(onNavigateTo: (Destination) -> Unit = {}) {
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.tvFocusOutline().clickable {
                         onNavigateTo(Destination.InstallationPreference)
                     },
                     leadingContent = {
@@ -78,7 +87,7 @@ private fun ScreenContent(onNavigateTo: (Destination) -> Unit = {}) {
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.tvFocusOutline().clickable {
                         onNavigateTo(Destination.LanguagePreference)
                     },
                     leadingContent = {
@@ -92,7 +101,9 @@ private fun ScreenContent(onNavigateTo: (Destination) -> Unit = {}) {
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable { onNavigateTo(Destination.UIPreference) },
+                    modifier = Modifier.tvFocusOutline().clickable {
+                        onNavigateTo(Destination.UIPreference)
+                    },
                     leadingContent = {
                         Icon(
                             painter = painterResource(R.drawable.ic_ui),
@@ -104,7 +115,7 @@ private fun ScreenContent(onNavigateTo: (Destination) -> Unit = {}) {
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.tvFocusOutline().clickable {
                         onNavigateTo(Destination.NotificationPreference)
                     },
                     leadingContent = {
@@ -118,7 +129,9 @@ private fun ScreenContent(onNavigateTo: (Destination) -> Unit = {}) {
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable { onNavigateTo(Destination.NetworkPreference) },
+                    modifier = Modifier.tvFocusOutline().clickable {
+                        onNavigateTo(Destination.NetworkPreference)
+                    },
                     leadingContent = {
                         Icon(
                             painter = painterResource(R.drawable.ic_network),
@@ -130,7 +143,9 @@ private fun ScreenContent(onNavigateTo: (Destination) -> Unit = {}) {
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable { onNavigateTo(Destination.UpdatesPreference) },
+                    modifier = Modifier.tvFocusOutline().clickable {
+                        onNavigateTo(Destination.UpdatesPreference)
+                    },
                     leadingContent = {
                         Icon(
                             painter = painterResource(R.drawable.ic_updates),
@@ -142,7 +157,9 @@ private fun ScreenContent(onNavigateTo: (Destination) -> Unit = {}) {
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable { onNavigateTo(Destination.SecurityPreference) },
+                    modifier = Modifier.tvFocusOutline().clickable {
+                        onNavigateTo(Destination.SecurityPreference)
+                    },
                     leadingContent = {
                         Icon(
                             painter = painterResource(R.drawable.ic_lock),
@@ -152,6 +169,7 @@ private fun ScreenContent(onNavigateTo: (Destination) -> Unit = {}) {
                     headlineContent = { Text(stringResource(R.string.title_security)) }
                 )
             }
+            extraSettings()
         }
     }
 }

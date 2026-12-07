@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2026 Aurora OSS
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,6 +8,7 @@ package com.aurora.store.compose.ui.preferences.language
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -28,6 +30,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -50,9 +53,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aurora.store.BuildConfig
 import com.aurora.store.R
 import com.aurora.store.compose.composable.SectionHeader
 import com.aurora.store.compose.composable.TopAppBar
+import com.aurora.store.compose.composable.tvFocusOutline
 import com.aurora.store.compose.navigation.Destination
 import com.aurora.store.viewmodel.preferences.LanguageViewModel
 import java.util.Locale
@@ -205,13 +210,20 @@ fun LanguagePreferenceScreen(
                         },
                         trailingContent = if (languages.size > 1) {
                             {
-                                IconButton(onClick = { viewModel.remove(locale) }) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_cancel),
-                                        contentDescription = stringResource(
-                                            R.string.language_remove
+                                Row {
+                                    if (BuildConfig.FLAVOR == "tv" && index > 0) {
+                                        TextButton(onClick = { viewModel.move(index, index - 1) }) {
+                                            Text(stringResource(R.string.tv_language_move_up))
+                                        }
+                                    }
+                                    IconButton(onClick = { viewModel.remove(locale) }) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_cancel),
+                                            contentDescription = stringResource(
+                                                R.string.language_remove
+                                            )
                                         )
-                                    )
+                                    }
                                 }
                             }
                         } else {
@@ -236,7 +248,7 @@ fun LanguagePreferenceScreen(
             }
             items(items = available, key = { "add-${it.toLanguageTag()}" }) { locale ->
                 ListItem(
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.tvFocusOutline().clickable {
                         viewModel.add(locale)
                         viewModel.search("")
                         focusManager.clearFocus()

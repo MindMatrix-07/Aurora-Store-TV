@@ -31,11 +31,11 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Button
 import androidx.tv.material3.Text
 import com.aurora.store.R
 import com.aurora.store.data.model.AuthState
 import com.aurora.store.data.providers.AccountProvider
+import com.aurora.store.tv.ui.commons.Button
 import com.aurora.store.util.CertUtil.GOOGLE_ACCOUNT_TYPE
 import com.aurora.store.util.PackageUtil
 import com.aurora.store.util.Preferences

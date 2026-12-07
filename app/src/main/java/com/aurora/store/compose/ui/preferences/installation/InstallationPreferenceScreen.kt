@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2025 The Calyx Institute
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -32,6 +33,7 @@ import androidx.core.content.getSystemService
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.aurora.store.R
 import com.aurora.store.compose.composable.TopAppBar
+import com.aurora.store.compose.composable.tvFocusOutline
 import com.aurora.store.compose.navigation.Destination
 import com.aurora.store.compose.preview.ThemePreviewProvider
 import com.aurora.store.data.installer.AppInstaller
@@ -110,7 +112,9 @@ private fun ScreenContent(
         ) {
             item {
                 ListItem(
-                    modifier = Modifier.clickable { onNavigateTo(Destination.Installer) },
+                    modifier = Modifier.tvFocusOutline().clickable {
+                        onNavigateTo(Destination.Installer)
+                    },
                     headlineContent = { Text(stringResource(R.string.pref_install_mode_title)) },
                     supportingContent = { Text(stringResource(installerTitle)) }
                 )
@@ -123,7 +127,7 @@ private fun ScreenContent(
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.tvFocusOutline().clickable {
                         autoDelete = !autoDelete
                         context.save(PREFERENCE_AUTO_DELETE, autoDelete)
                     },
@@ -145,7 +149,9 @@ private fun ScreenContent(
             if (isDeviceOwner) {
                 item {
                     ListItem(
-                        modifier = Modifier.clickable { showClearOwnerDialog = true },
+                        modifier = Modifier.tvFocusOutline().clickable {
+                            showClearOwnerDialog = true
+                        },
                         headlineContent = {
                             Text(stringResource(R.string.pref_clear_device_owner_title))
                         },

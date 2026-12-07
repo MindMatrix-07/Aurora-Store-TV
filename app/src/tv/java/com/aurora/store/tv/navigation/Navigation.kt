@@ -23,10 +23,24 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.aurora.store.AuroraApp
+import com.aurora.store.compose.navigation.Destination
+import com.aurora.store.compose.ui.commons.PermissionRationaleScreen
+import com.aurora.store.compose.ui.dispenser.DispenserScreen
+import com.aurora.store.compose.ui.preferences.NotificationPreferenceScreen
+import com.aurora.store.compose.ui.preferences.UIPreferenceScreen
+import com.aurora.store.compose.ui.preferences.installation.InstallationPreferenceScreen
+import com.aurora.store.compose.ui.preferences.installation.InstallerScreen
+import com.aurora.store.compose.ui.preferences.language.LanguagePreferenceScreen
+import com.aurora.store.compose.ui.preferences.network.NetworkPreferenceScreen
+import com.aurora.store.compose.ui.preferences.security.SecurityPreferenceScreen
+import com.aurora.store.compose.ui.preferences.updates.SourceFiltersScreen
+import com.aurora.store.compose.ui.preferences.updates.UpdatesPreferenceScreen
 import com.aurora.store.data.event.AuthEvent
+import com.aurora.store.data.model.PermissionType
 import com.aurora.store.data.providers.AuthProvider
 import com.aurora.store.tv.ui.accounts.AccountsScreen
 import com.aurora.store.tv.ui.details.AppDetailsScreen
+import com.aurora.store.tv.ui.downloads.DownloadsScreen
 import com.aurora.store.tv.ui.home.AboutSection
 import com.aurora.store.tv.ui.home.HomeScreen
 import com.aurora.store.tv.ui.login.GoogleLoginScreen
@@ -58,6 +72,29 @@ fun Navigation(startDestination: Screen, initialPackageName: String? = null) {
 
     fun navigateTo(destination: Screen) {
         if (backStack.lastOrNull() != destination) backStack.add(destination)
+    }
+
+    fun navigatePreference(destination: Destination) {
+        val page = when (destination) {
+            is Destination.PermissionRationale -> PreferencePage.PERMISSIONS
+            Destination.InstallationPreference -> PreferencePage.INSTALLATION
+            Destination.Installer -> PreferencePage.INSTALLER
+            Destination.LanguagePreference -> PreferencePage.LANGUAGES
+            Destination.UIPreference -> PreferencePage.UI
+            Destination.NotificationPreference -> PreferencePage.NOTIFICATIONS
+            Destination.NetworkPreference -> PreferencePage.NETWORK
+            Destination.UpdatesPreference -> PreferencePage.UPDATES
+            Destination.SourceFilters -> PreferencePage.SOURCE_FILTERS
+            Destination.SecurityPreference -> PreferencePage.SECURITY
+            Destination.Dispenser -> PreferencePage.DISPENSER
+            is Destination.Splash -> {
+                backStack.clear()
+                backStack.add(Screen.Login)
+                return
+            }
+            else -> return
+        }
+        navigateTo(Screen.Preference(page))
     }
 
     fun showHomeAfterLogin() {
@@ -149,14 +186,50 @@ fun Navigation(startDestination: Screen, initialPackageName: String? = null) {
             }
 
             entry<Screen.AppDetails> { key ->
-                AppDetailsScreen(packageName = key.packageName)
+                AppDetailsScreen(
+                    packageName = key.packageName,
+                    onBack = { backStack.removeLastOrNull() },
+                    onDownloads = { navigateTo(Screen.Downloads) }
+                )
             }
 
             entry<Screen.Settings> {
                 SettingsScreen(
-                    onBack = { backStack.removeLastOrNull() },
+                    onNavigateTo = ::navigatePreference,
+                    onDownloads = { navigateTo(Screen.Downloads) },
                     onAccounts = { navigateTo(Screen.Accounts) },
                     onAbout = { navigateTo(Screen.About) }
+                )
+            }
+
+            entry<Screen.Preference> { key ->
+                when (key.page) {
+                    PreferencePage.PERMISSIONS -> PermissionRationaleScreen(
+                        requiredPermissions = PermissionType.entries.toSet()
+                    )
+                    PreferencePage.INSTALLATION -> InstallationPreferenceScreen(
+                        ::navigatePreference
+                    )
+                    PreferencePage.INSTALLER -> InstallerScreen()
+                    PreferencePage.LANGUAGES -> LanguagePreferenceScreen(
+                        onNavigateTo = ::navigatePreference
+                    )
+                    PreferencePage.UI -> UIPreferenceScreen()
+                    PreferencePage.NOTIFICATIONS -> NotificationPreferenceScreen()
+                    PreferencePage.NETWORK -> NetworkPreferenceScreen(::navigatePreference)
+                    PreferencePage.UPDATES -> UpdatesPreferenceScreen(
+                        onNavigateTo = ::navigatePreference
+                    )
+                    PreferencePage.SOURCE_FILTERS -> SourceFiltersScreen()
+                    PreferencePage.SECURITY -> SecurityPreferenceScreen()
+                    PreferencePage.DISPENSER -> DispenserScreen()
+                }
+            }
+
+            entry<Screen.Downloads> {
+                DownloadsScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onAppClick = { navigateTo(Screen.AppDetails(it)) }
                 )
             }
 

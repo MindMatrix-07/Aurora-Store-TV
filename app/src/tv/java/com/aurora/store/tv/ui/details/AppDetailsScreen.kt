@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,13 +29,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.text.HtmlCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.aurora.extensions.requiresGMS
@@ -42,6 +44,7 @@ import com.aurora.extensions.toast
 import com.aurora.store.R
 import com.aurora.store.compose.composable.SectionHeader
 import com.aurora.store.compose.composable.app.AnimatedAppIcon
+import com.aurora.store.compose.composable.tvFocusOutline
 import com.aurora.store.compose.ui.details.composable.Changelog
 import com.aurora.store.compose.ui.details.composable.Compatibility
 import com.aurora.store.compose.ui.details.composable.DataSafety
@@ -53,6 +56,8 @@ import com.aurora.store.data.model.AppState
 import com.aurora.store.data.model.DownloadStatus
 import com.aurora.store.data.model.StorageRequirement
 import com.aurora.store.data.model.resolveTrackers
+import com.aurora.store.tv.ui.commons.Button
+import com.aurora.store.tv.ui.downloads.DownloadProgress
 import com.aurora.store.util.PackageUtil
 import com.aurora.store.viewmodel.details.AppDetailsViewModel
 import kotlinx.coroutines.android.awaitFrame
@@ -60,11 +65,14 @@ import kotlinx.coroutines.android.awaitFrame
 @Composable
 fun AppDetailsScreen(
     packageName: String,
+    onBack: () -> Unit = {},
+    onDownloads: () -> Unit = {},
     viewModel: AppDetailsViewModel = hiltViewModel(key = packageName),
     downloadsViewModel: DetailsDownloadsViewModel = hiltViewModel(key = "$packageName/downloads")
 ) {
     val context = LocalContext.current
     val installWithPermissions = rememberInstallWithPermissions()
+    val reviewUpdate = rememberUpdateReview(viewModel::getNewTrackers)
     val app by viewModel.app.collectAsStateWithLifecycle()
     val appState by viewModel.state.collectAsStateWithLifecycle()
     val downloads by downloadsViewModel.downloads.collectAsStateWithLifecycle()
@@ -144,7 +152,7 @@ fun AppDetailsScreen(
         )
     }
 
-    LaunchedEffect(packageName, canDownload) {
+    LaunchedEffect(packageName) {
         awaitFrame()
         runCatching { focusRequester.requestFocus() }
     }
@@ -158,219 +166,273 @@ fun AppDetailsScreen(
         )
     }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = dimensionResource(R.dimen.tv_content_padding)),
-        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_large))
+    val listState = rememberLazyListState()
+    var headerFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(headerFocused) {
+        if (headerFocused) listState.animateScrollToItem(0)
+    }
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = dimensionResource(R.dimen.tv_content_padding))
     ) {
-        item {
-            Row(
-                modifier = Modifier.padding(
-                    horizontal = dimensionResource(R.dimen.tv_content_padding)
-                ),
-                horizontalArrangement = Arrangement.spacedBy(
-                    dimensionResource(R.dimen.spacing_large)
-                ),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AnimatedAppIcon(
-                    modifier = Modifier.size(dimensionResource(R.dimen.tv_detail_icon_size)),
-                    iconUrl = loadedApp.iconArtwork.url,
-                    progress = state.progress(),
-                    inProgress = state.inProgress()
-                )
-
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(
-                        dimensionResource(R.dimen.spacing_xsmall)
-                    )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(
+                vertical = dimensionResource(R.dimen.spacing_small)
+            ),
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_medium)),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Button(onClick = onBack) { Text(stringResource(R.string.action_back)) }
+            Text(loadedApp.displayName, modifier = Modifier.weight(1f), maxLines = 1)
+            Button(onClick = onDownloads) { Text(stringResource(R.string.action_filter_downloads)) }
+        }
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(
+                vertical = dimensionResource(R.dimen.tv_content_padding)
+            ),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_large))
+        ) {
+            item {
+                Row(
+                    modifier = Modifier.padding(
+                        horizontal = dimensionResource(R.dimen.tv_content_padding)
+                    ),
+                    horizontalArrangement = Arrangement.spacedBy(
+                        dimensionResource(R.dimen.spacing_large)
+                    ),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = loadedApp.displayName,
-                        style = MaterialTheme.typography.titleLarge
+                    AnimatedAppIcon(
+                        modifier = Modifier.size(dimensionResource(R.dimen.tv_detail_icon_size)),
+                        iconUrl = loadedApp.iconArtwork.url,
+                        progress = state.progress(),
+                        inProgress = state.inProgress()
                     )
-                    Text(
-                        text = loadedApp.developerName,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = when (download?.status) {
-                            DownloadStatus.FAILED, DownloadStatus.UNAVAILABLE,
-                            DownloadStatus.CANCELLED, DownloadStatus.AWAITING_INSTALL ->
-                                stringResource(download!!.status.localized)
-                            else -> statusText(loadedApp.versionName, loadedApp.versionCode, state)
-                        },
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    InstallButton(
-                        state = state,
-                        canInstall = loadedApp.isFree ||
-                            canDownload ||
-                            download?.status in DownloadStatus.installable,
-                        onInstall = {
-                            installWithPermissions(loadedApp.fileList.requiresObbDir()) {
-                                viewModel.enqueueDownload(loadedApp)
-                            }
-                        },
-                        onCancel = { viewModel.cancelDownload(loadedApp) },
-                        onOpen = {
-                            val launchIntent = PackageUtil.getLaunchIntent(context, packageName)
-                            if (launchIntent != null) {
-                                try {
-                                    context.startActivity(launchIntent)
-                                } catch (_: ActivityNotFoundException) {
+
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(
+                            dimensionResource(R.dimen.spacing_xsmall)
+                        )
+                    ) {
+                        Text(
+                            text = loadedApp.displayName,
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                        Text(
+                            text = loadedApp.developerName,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = when (download?.status) {
+                                DownloadStatus.FAILED, DownloadStatus.UNAVAILABLE,
+                                DownloadStatus.CANCELLED, DownloadStatus.AWAITING_INSTALL ->
+                                    stringResource(download!!.status.localized)
+                                else -> statusText(
+                                    loadedApp.versionName,
+                                    loadedApp.versionCode,
+                                    state
+                                )
+                            },
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        InstallButton(
+                            state = state,
+                            canInstall = loadedApp.isFree ||
+                                canDownload ||
+                                download?.status in DownloadStatus.installable,
+                            onInstall = {
+                                val permissions = if (PackageUtil.isInstalled(
+                                        context,
+                                        packageName
+                                    )
+                                ) {
+                                    PackageUtil.getNewPermissions(
+                                        context,
+                                        packageName,
+                                        loadedApp.permissions
+                                    )
+                                } else {
+                                    emptyList()
+                                }
+                                reviewUpdate(listOf(UpdateReviewTarget(packageName, permissions))) {
+                                    installWithPermissions(loadedApp.fileList.requiresObbDir()) {
+                                        viewModel.enqueueDownload(loadedApp)
+                                    }
+                                }
+                            },
+                            onCancel = { viewModel.cancelDownload(loadedApp) },
+                            onOpen = {
+                                val launchIntent = PackageUtil.getLaunchIntent(context, packageName)
+                                if (launchIntent != null) {
+                                    try {
+                                        context.startActivity(launchIntent)
+                                    } catch (_: ActivityNotFoundException) {
+                                        context.toast(R.string.unable_to_open)
+                                    }
+                                } else {
                                     context.toast(R.string.unable_to_open)
                                 }
-                            } else {
-                                context.toast(R.string.unable_to_open)
-                            }
-                        },
-                        modifier = Modifier.focusRequester(focusRequester)
-                    )
+                            },
+                            modifier = Modifier.focusRequester(focusRequester)
+                                .onFocusChanged { headerFocused = it.hasFocus }
+                        )
+                        download?.let { DownloadProgress(it) }
+                    }
                 }
             }
-        }
 
-        item { Column(Modifier.focusable()) { Tags(app = loadedApp) } }
+            item { Column(Modifier.tvFocusOutline().focusable()) { Tags(app = loadedApp) } }
 
-        if (loadedApp.changes.isNotBlank()) {
-            item { Column(Modifier.focusable()) { Changelog(changelog = loadedApp.changes) } }
-        }
-
-        // More about app — clickable header expands the full description inline.
-        item {
-            Column {
-                SectionHeader(
-                    title = stringResource(R.string.details_more_about_app),
-                    subtitle = loadedApp.shortDescription,
-                    onClick = { showFullDescription = !showFullDescription }
-                )
-                if (showFullDescription) {
-                    Text(
-                        text = HtmlCompat.fromHtml(
-                            loadedApp.description,
-                            HtmlCompat.FROM_HTML_MODE_LEGACY
-                        ).toString().trim(),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(
-                            horizontal = dimensionResource(R.dimen.tv_content_padding)
-                        ).focusable()
-                    )
+            if (loadedApp.changes.isNotBlank()) {
+                item {
+                    Column(Modifier.tvFocusOutline().focusable()) {
+                        Changelog(changelog = loadedApp.changes)
+                    }
                 }
             }
-        }
 
-        if (loadedApp.screenshots.isNotEmpty()) {
+            // More about app — clickable header expands the full description inline.
             item {
-                Screenshots(
-                    screenshots = loadedApp.screenshots,
-                    onNavigateToScreenshot = { screenshotIndex = it }
-                )
-            }
-        }
-
-        item {
-            Column(Modifier.padding(horizontal = dimensionResource(R.dimen.tv_content_padding))) {
-                Button(onClick = { showReviews = !showReviews }) {
-                    Text(stringResource(R.string.details_ratings))
-                }
-                Text("${loadedApp.rating.average} / 5  •  ${loadedApp.rating.abbreviatedLabel}")
-                if (showReviews) {
-                    featuredReviews.forEach { review ->
+                Column {
+                    SectionHeader(
+                        title = stringResource(R.string.details_more_about_app),
+                        subtitle = loadedApp.shortDescription,
+                        onClick = { showFullDescription = !showFullDescription }
+                    )
+                    if (showFullDescription) {
                         Text(
-                            text = listOf(review.title, review.comment)
-                                .filter { it.isNotBlank() }.joinToString("\n"),
+                            text = HtmlCompat.fromHtml(
+                                loadedApp.description,
+                                HtmlCompat.FROM_HTML_MODE_LEGACY
+                            ).toString().trim(),
+                            style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(
-                                vertical = dimensionResource(R.dimen.spacing_small)
-                            ).focusable(),
-                            style = MaterialTheme.typography.bodyMedium
+                                horizontal = dimensionResource(R.dimen.tv_content_padding)
+                            ).tvFocusOutline().focusable()
                         )
                     }
                 }
             }
-        }
 
-        item {
-            Column(Modifier.focusable()) {
-                Compatibility(needsGms = loadedApp.requiresGMS(), plexusScores = plexusScores)
+            if (loadedApp.screenshots.isNotEmpty()) {
+                item {
+                    Screenshots(
+                        screenshots = loadedApp.screenshots,
+                        onNavigateToScreenshot = { screenshotIndex = it }
+                    )
+                }
             }
-        }
 
-        // Permissions — clickable header expands the requested-permission list inline.
-        item {
-            Column {
-                SectionHeader(
-                    title = stringResource(R.string.details_permission),
-                    subtitle = if (loadedApp.permissions.isNotEmpty()) {
-                        stringResource(R.string.permissions_requested, loadedApp.permissions.size)
-                    } else {
-                        stringResource(R.string.details_no_permission)
-                    },
-                    onClick = if (loadedApp.permissions.isNotEmpty()) {
-                        { showPermissions = !showPermissions }
-                    } else {
-                        null
+            item {
+                Column(
+                    Modifier.padding(horizontal = dimensionResource(R.dimen.tv_content_padding))
+                ) {
+                    Button(onClick = { showReviews = !showReviews }) {
+                        Text(stringResource(R.string.details_ratings))
                     }
-                )
-                if (showPermissions) {
-                    Column(
-                        modifier = Modifier.padding(
-                            horizontal = dimensionResource(R.dimen.tv_content_padding)
-                        )
-                    ) {
-                        loadedApp.permissions.forEach { permission ->
+                    Text("${loadedApp.rating.average} / 5  •  ${loadedApp.rating.abbreviatedLabel}")
+                    if (showReviews) {
+                        featuredReviews.forEach { review ->
                             Text(
-                                text = permission,
-                                modifier = Modifier.focusable(),
-                                style = MaterialTheme.typography.bodySmall
+                                text = listOf(review.title, review.comment)
+                                    .filter { it.isNotBlank() }.joinToString("\n"),
+                                modifier = Modifier.padding(
+                                    vertical = dimensionResource(R.dimen.spacing_small)
+                                ).tvFocusOutline().focusable(),
+                                style = MaterialTheme.typography.bodyMedium
                             )
                         }
                     }
                 }
             }
-        }
 
-        dataSafetyReport?.let { report ->
-            item { DataSafety(report = report, privacyPolicyUrl = loadedApp.privacyPolicyUrl) }
-        }
+            item {
+                Column(Modifier.tvFocusOutline().focusable()) {
+                    Compatibility(needsGms = loadedApp.requiresGMS(), plexusScores = plexusScores)
+                }
+            }
 
-        // Privacy (Exodus) — clickable header expands the resolved tracker list inline.
-        item {
-            val hasTrackers = (exodusReport?.trackers?.isNotEmpty() == true)
-            Column {
-                Privacy(
-                    report = exodusReport,
-                    onNavigateToDetailsExodus = if (hasTrackers) {
-                        { showTrackers = !showTrackers }
-                    } else {
-                        null
-                    }
-                )
-                if (showTrackers) {
-                    Column(
-                        modifier = Modifier.padding(
-                            horizontal = dimensionResource(R.dimen.tv_content_padding)
-                        )
-                    ) {
-                        exodusReport?.resolveTrackers(trackerCatalogue)?.forEach { tracker ->
-                            Text(
-                                text = tracker.name,
-                                modifier = Modifier.focusable(),
-                                style = MaterialTheme.typography.bodySmall
+            // Permissions — clickable header expands the requested-permission list inline.
+            item {
+                Column {
+                    SectionHeader(
+                        title = stringResource(R.string.details_permission),
+                        subtitle = if (loadedApp.permissions.isNotEmpty()) {
+                            stringResource(
+                                R.string.permissions_requested,
+                                loadedApp.permissions.size
                             )
+                        } else {
+                            stringResource(R.string.details_no_permission)
+                        },
+                        onClick = if (loadedApp.permissions.isNotEmpty()) {
+                            { showPermissions = !showPermissions }
+                        } else {
+                            null
+                        }
+                    )
+                    if (showPermissions) {
+                        Column(
+                            modifier = Modifier.padding(
+                                horizontal = dimensionResource(R.dimen.tv_content_padding)
+                            )
+                        ) {
+                            loadedApp.permissions.forEach { permission ->
+                                Text(
+                                    text = permission,
+                                    modifier = Modifier.tvFocusOutline().focusable(),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
                         }
                     }
                 }
             }
-        }
 
-        item {
-            DeveloperDetails(
-                address = loadedApp.developerAddress,
-                website = loadedApp.developerWebsite,
-                email = loadedApp.developerEmail
-            )
+            dataSafetyReport?.let { report ->
+                item { DataSafety(report = report, privacyPolicyUrl = loadedApp.privacyPolicyUrl) }
+            }
+
+            // Privacy (Exodus) — clickable header expands the resolved tracker list inline.
+            item {
+                val hasTrackers = (exodusReport?.trackers?.isNotEmpty() == true)
+                Column {
+                    Privacy(
+                        report = exodusReport,
+                        onNavigateToDetailsExodus = if (hasTrackers) {
+                            { showTrackers = !showTrackers }
+                        } else {
+                            null
+                        }
+                    )
+                    if (showTrackers) {
+                        Column(
+                            modifier = Modifier.padding(
+                                horizontal = dimensionResource(R.dimen.tv_content_padding)
+                            )
+                        ) {
+                            exodusReport?.resolveTrackers(trackerCatalogue)?.forEach { tracker ->
+                                Text(
+                                    text = tracker.name,
+                                    modifier = Modifier.tvFocusOutline().focusable(),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                DeveloperDetails(
+                    address = loadedApp.developerAddress,
+                    website = loadedApp.developerWebsite,
+                    email = loadedApp.developerEmail
+                )
+            }
         }
     }
 }

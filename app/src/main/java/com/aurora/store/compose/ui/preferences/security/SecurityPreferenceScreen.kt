@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2026 Aurora OSS
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -26,6 +27,7 @@ import androidx.compose.ui.tooling.preview.PreviewWrapper
 import com.aurora.extensions.toast
 import com.aurora.store.R
 import com.aurora.store.compose.composable.TopAppBar
+import com.aurora.store.compose.composable.tvFocusOutline
 import com.aurora.store.compose.preview.ThemePreviewProvider
 import com.aurora.store.util.AppLockAuthenticator
 import com.aurora.store.util.Preferences
@@ -75,7 +77,7 @@ private fun ScreenContent() {
         ) {
             item {
                 ListItem(
-                    modifier = Modifier.clickable { setAppLock(!appLockEnabled) },
+                    modifier = Modifier.tvFocusOutline().clickable { setAppLock(!appLockEnabled) },
                     headlineContent = { Text(stringResource(R.string.app_lock_title)) },
                     supportingContent = { Text(stringResource(R.string.app_lock_summary)) },
                     trailingContent = {
@@ -89,7 +91,9 @@ private fun ScreenContent() {
 
             item {
                 ListItem(
-                    modifier = Modifier.clickable { setConfirmDeepLink(!confirmDeepLink) },
+                    modifier = Modifier.tvFocusOutline().clickable {
+                        setConfirmDeepLink(!confirmDeepLink)
+                    },
                     headlineContent = { Text(stringResource(R.string.confirm_deeplink_title)) },
                     supportingContent = { Text(stringResource(R.string.confirm_deeplink_summary)) },
                     trailingContent = {

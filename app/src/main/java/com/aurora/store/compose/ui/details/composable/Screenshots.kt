@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2026 Aurora OSS
  * SPDX-FileCopyrightText: 2025 The Calyx Institute
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -25,6 +26,7 @@ import com.aurora.gplayapi.model.App
 import com.aurora.gplayapi.model.Artwork
 import com.aurora.store.R
 import com.aurora.store.compose.composable.details.ScreenshotListItem
+import com.aurora.store.compose.composable.tvFocusOutline
 import com.aurora.store.compose.preview.AppPreviewProvider
 import com.aurora.store.compose.preview.ThemePreviewProvider
 
@@ -49,7 +51,9 @@ fun Screenshots(screenshots: List<Artwork>, onNavigateToScreenshot: (index: Int)
                 modifier = Modifier
                     .height(dimensionResource(R.dimen.screenshot_height))
                     .clip(RoundedCornerShape(dimensionResource(R.dimen.radius_small)))
-                    .clickable { onNavigateToScreenshot(distinctScreenshots.indexOf(artwork)) },
+                    .tvFocusOutline().clickable {
+                        onNavigateToScreenshot(distinctScreenshots.indexOf(artwork))
+                    },
                 url = "${artwork.url}=rw-w480-v1-e15"
             )
         }

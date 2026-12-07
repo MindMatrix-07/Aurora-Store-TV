@@ -15,12 +15,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.aurora.extensions.browse
 import com.aurora.store.BuildConfig
 import com.aurora.store.R
+import com.aurora.store.tv.ui.commons.Button
 
 @Composable
 internal fun AboutSection(onBack: () -> Unit = {}) {

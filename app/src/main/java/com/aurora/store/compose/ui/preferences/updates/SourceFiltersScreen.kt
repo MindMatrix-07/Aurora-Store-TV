@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2026 Aurora OSS
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -37,6 +38,7 @@ import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.aurora.store.R
 import com.aurora.store.compose.composable.TopAppBar
+import com.aurora.store.compose.composable.tvFocusOutline
 import com.aurora.store.compose.preview.ThemePreviewProvider
 import com.aurora.store.util.Preferences
 import com.aurora.store.util.Preferences.PREFERENCE_FILTER_AURORA_ONLY
@@ -89,7 +91,7 @@ private fun ScreenContent(onCheckUpdatesNow: () -> Unit = {}) {
         ) {
             item {
                 ListItem(
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.tvFocusOutline().clickable {
                         auroraOnly = !auroraOnly
                         context.save(PREFERENCE_FILTER_AURORA_ONLY, auroraOnly)
                     },
@@ -152,7 +154,7 @@ private fun ScreenContent(onCheckUpdatesNow: () -> Unit = {}) {
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable { showAddDialog = true },
+                    modifier = Modifier.tvFocusOutline().clickable { showAddDialog = true },
                     leadingContent = {
                         Icon(
                             painter = painterResource(R.drawable.ic_add),

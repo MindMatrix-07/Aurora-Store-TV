@@ -9,10 +9,10 @@ package com.aurora.store.tv.ui.details
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.tv.material3.Button
 import androidx.tv.material3.Text
 import com.aurora.store.R
 import com.aurora.store.data.model.AppState
+import com.aurora.store.tv.ui.commons.Button
 
 @Composable
 fun InstallButton(

@@ -189,7 +189,10 @@ class AccountsViewModel @Inject constructor(
     }
 
     fun addDeviceAccount(email: String, activity: Activity?) = perform(mutation = true) {
-        check(PackageUtil.hasSupportedMicroGVariant(context))
+        check(
+            PackageUtil.hasSupportedMicroGVariant(context) &&
+                Preferences.getBoolean(context, Preferences.PREFERENCE_MICROG_AUTH, true)
+        )
         check(tokenProvider.systemGoogleAccountEmails().any { it.equals(email, true) })
         if (hasGoogleAccount(email)) return@perform
         val token = tokenProvider.fetchAuthToken(email = email, activity = activity)
@@ -226,7 +229,8 @@ class AccountsViewModel @Inject constructor(
     }
 
     private suspend fun discover() {
-        val supported = PackageUtil.hasSupportedMicroGVariant(context)
+        val supported = PackageUtil.hasSupportedMicroGVariant(context) &&
+            Preferences.getBoolean(context, Preferences.PREFERENCE_MICROG_AUTH, true)
         val emails = if (supported) tokenProvider.systemGoogleAccountEmails() else emptyList()
         _state.update {
             it.copy(

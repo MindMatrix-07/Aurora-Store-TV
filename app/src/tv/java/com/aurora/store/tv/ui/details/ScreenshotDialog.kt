@@ -23,12 +23,12 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.tv.material3.Button
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.aurora.gplayapi.model.Artwork
 import com.aurora.store.R
+import com.aurora.store.tv.ui.commons.Button
 import kotlinx.coroutines.android.awaitFrame
 
 @Composable

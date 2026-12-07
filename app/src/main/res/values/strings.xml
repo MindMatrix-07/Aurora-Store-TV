@@ -760,4 +760,5 @@
 
     <!-- Network Dialog -->
     <string name="action_check">"Check"</string>
+    <string name="tv_language_move_up">Move up</string>
 </resources>

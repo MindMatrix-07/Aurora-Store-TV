@@ -4,17 +4,19 @@
 
 An experimental Android TV adaptation of [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore), with remote navigation, a dark store layout, app browsing, search, details, downloads, updates, and TV onboarding.
 
-**Development build 2** adds remote-friendly Settings and Accounts screens: automatic-update modes and frequency, network/idle/battery restrictions, APK cleanup, permission shortcuts, account switching/removal, session refresh, Google web sign-in, and supported microG device accounts. Accounts and About are inside Settings to keep the top navigation compact. Search and header focus restoration are improved.
+**Development build 3** restores the original Aurora settings categories, including installer selection (Shizuku/Sui, root and companion installers when available), languages, appearance, notifications, network, updates/source filters, and security. Accounts, About, and the new TV Downloads page are accessible from Settings. Appearance and default-tab preferences now apply to TV; disabling For You shows the public top chart.
 
-Local checks: **21 tests passed, 2 skipped; lint 0 errors and 219 warnings**. App and test APKs build successfully.
+This update replaces expanding TV buttons/cards with touch- and remote-operable controls, routes D-pad Down out of the search field, keeps the app-details navigation visible, and scrolls the details header fully into view when its install action receives focus. Onboarding says “Welcomes You” and uses a compact Finish action. Google sign-in has a compact header and expandable help, leaving more space for its scrollable web form.
 
-This is an early development build. Google sign-in depends on the device's WebView and Google accepting the flow; it has not been verified on a TV. See [FORK.md](FORK.md) for build checks and known limits.
+Downloads shows real queue/history state, determinate download progress, transfer speed, and cancel/retry/install/details actions. The details page shows the same live progress. Optional tracker and permission-change reviews now gate TV update actions, including bulk updates; security app lock uses the upstream lifecycle/authentication gate.
+
+This is an early development build. Google sign-in depends on the device’s WebView and Google accepting the flow. No TV/emulator is attached to the development host, so remote, touch, Shizuku, live authentication and installation behavior still require device verification. See [FORK.md](FORK.md) for recorded build checks.
 
 Remaining development includes:
 
-- Physical-TV testing of remote focus, Back navigation, account consent, authentication, installation, and updates.
-- Advanced settings parity, including installer selection, device/locale profiles, and optional tracker/permission-change warnings.
-- Visual refinement against captured reference screens, accessibility, translations, and overscan checks.
+- Physical-TV testing of remote and touch input, focus/Back behavior, account consent, authentication, Shizuku and other installers, and updates.
+- Other phone-feature parity, including device spoofing, favorites, manual-version downloads and review submission.
+- Visual comparison at matching TV viewports, accessibility, translations, RTL and overscan checks.
 - Fork-owned release signing and distribution, followed by a TV self-update feed.
 
 Build the TV debug APK with JDK 21 and Android SDK 37:

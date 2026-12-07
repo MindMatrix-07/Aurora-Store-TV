@@ -10,7 +10,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,11 +29,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.aurora.store.R
 import com.aurora.store.compose.composable.PermissionList
+import com.aurora.store.tv.ui.commons.Button
 import com.aurora.store.tv.viewmodel.OnboardingViewModel
 import com.aurora.store.viewmodel.commons.PermissionRationaleViewModel
 import kotlinx.coroutines.android.awaitFrame
@@ -95,7 +94,7 @@ private fun WelcomeStep(onNext: () -> Unit, primaryFocusRequester: FocusRequeste
             textAlign = TextAlign.Center
         )
         Text(
-            text = stringResource(R.string.onboarding_welcome_select),
+            text = stringResource(R.string.tv_welcomes_you),
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center
         )
@@ -149,7 +148,7 @@ private fun PermissionsStep(
         Button(
             onClick = onFinish,
             modifier = Modifier
-                .fillMaxWidth()
+                .align(Alignment.End)
                 .focusRequester(primaryFocusRequester)
         ) {
             Text(stringResource(R.string.action_finish))

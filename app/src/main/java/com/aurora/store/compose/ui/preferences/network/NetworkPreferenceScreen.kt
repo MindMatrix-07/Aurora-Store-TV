@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2025 The Calyx Institute
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -45,6 +46,7 @@ import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.aurora.store.R
 import com.aurora.store.compose.composable.TopAppBar
+import com.aurora.store.compose.composable.tvFocusOutline
 import com.aurora.store.compose.navigation.Destination
 import com.aurora.store.compose.preview.ThemePreviewProvider
 import com.aurora.store.compose.ui.commons.ForceRestartDialog
@@ -163,14 +165,16 @@ private fun ScreenContent(
         ) {
             item {
                 ListItem(
-                    modifier = Modifier.clickable { onNavigateTo(Destination.Dispenser) },
+                    modifier = Modifier.tvFocusOutline().clickable {
+                        onNavigateTo(Destination.Dispenser)
+                    },
                     headlineContent = { Text(stringResource(R.string.pref_dispenser_title)) },
                     supportingContent = { Text(stringResource(R.string.pref_dispenser_summary)) }
                 )
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable { showProxyDialog = true },
+                    modifier = Modifier.tvFocusOutline().clickable { showProxyDialog = true },
                     headlineContent = { Text(stringResource(R.string.pref_network_proxy_url)) },
                     supportingContent = { Text(stringResource(R.string.pref_network_proxy_desc)) }
                 )
@@ -182,7 +186,7 @@ private fun ScreenContent(
             if (hasMicroG) {
                 item {
                     ListItem(
-                        modifier = Modifier.clickable {
+                        modifier = Modifier.tvFocusOutline().clickable {
                             microGAuth = !microGAuth
                             context.save(PREFERENCE_MICROG_AUTH, microGAuth)
                         },
@@ -206,7 +210,7 @@ private fun ScreenContent(
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable { showVendingDialog = true },
+                    modifier = Modifier.tvFocusOutline().clickable { showVendingDialog = true },
                     headlineContent = { Text(stringResource(R.string.pref_vending_version_title)) },
                     supportingContent = { Text(vendingEntries.getOrElse(vendingVersion) { "" }) }
                 )
@@ -293,7 +297,7 @@ internal fun SingleChoiceDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .selectable(
+                            .tvFocusOutline().selectable(
                                 selected = index == selected,
                                 onClick = { onSelect(index) },
                                 role = Role.RadioButton

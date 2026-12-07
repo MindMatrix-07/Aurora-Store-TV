@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2026 Aurora OSS
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -54,13 +55,16 @@ fun AuroraListItem(
             .fillMaxWidth()
             .then(
                 when {
-                    onLongClick != null -> Modifier.combinedClickable(
+                    onLongClick != null -> Modifier.tvFocusOutline().combinedClickable(
                         enabled = enabled,
                         onClick = { onClick?.invoke() },
                         onLongClick = onLongClick
                     )
 
-                    onClick != null -> Modifier.clickable(enabled = enabled, onClick = onClick)
+                    onClick != null -> Modifier.tvFocusOutline().clickable(
+                        enabled = enabled,
+                        onClick = onClick
+                    )
                     else -> Modifier
                 }
             )

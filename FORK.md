@@ -55,6 +55,38 @@ are improved. Query cancellation also cancels the old paging producer. New
 unit and instrumentation tests cover update scheduling, login input validation,
 header navigation, and settings controls. AI assistance continues to be used.
 
+## Development build 3
+
+Version code 79, version suffix `-tv-dev.3`. The TV settings entry now reuses the
+upstream settings screens and controllers, replacing the limited development-2
+settings implementation. Installation → Installation method exposes upstream
+Shizuku/Sui support when a supported provider is installed; its service must be
+running and permission granted to select it. The existing installer fallback
+behavior is retained. Other provider-dependent options follow upstream availability.
+
+The shared screens gain TV-only focus outlines, while retaining touch controls.
+TV buttons/cards use Material3 pointer and keyboard interactions and no focus
+scaling; primary onboarding actions are compact. Search explicitly routes Down
+from the text field into loaded results and focuses results after submission.
+The details screen has fixed Back/Downloads actions and restores the complete
+header when its install control receives focus. The greeting is “Welcomes You”.
+Google sign-in host chrome is compact, with optional help and a fit-to-width web
+viewport; Google’s page, code and assets are not modified or bundled.
+
+The new TV download manager is linked from Settings and app details, observes
+Aurora’s real download records and uses its cancellation, retry and preferred
+installer helpers. It shows state, progress, total size, speed and actions.
+Optional tracker/permission warnings now review individual and bulk updates
+before enqueueing; dismissed requests are omitted. Settings for appearance,
+default tab, For You and app lock now affect the TV activity. The microG opt-out
+also hides the TV Accounts device-account additions.
+
+New instrumentation tests exercise search Down/Select, settings category
+navigation, touch activation without button expansion, download-state actions,
+and permission-review confirmation. These require a connected device to run;
+compiling their APK does not establish runtime correctness. Live Google login,
+Shizuku permissions/installation and visual fidelity remain unverified.
+
 ## Identity, attribution, and signing
 
 This fork is not an official Aurora OSS or Google release. Google, Google Play,

@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2026 Aurora OSS
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -33,6 +34,7 @@ import com.aurora.extensions.areNotificationsEnabled
 import com.aurora.extensions.isOAndAbove
 import com.aurora.store.R
 import com.aurora.store.compose.composable.TopAppBar
+import com.aurora.store.compose.composable.tvFocusOutline
 import com.aurora.store.compose.preview.ThemePreviewProvider
 import com.aurora.store.util.Preferences
 import com.aurora.store.util.Preferences.PREFERENCE_NOTIFICATION_PROGRESS
@@ -83,7 +85,9 @@ private fun ScreenContent() {
             if (!notificationsEnabled) {
                 item {
                     ListItem(
-                        modifier = Modifier.clickable { openAppNotificationSettings(context) },
+                        modifier = Modifier.tvFocusOutline().clickable {
+                            openAppNotificationSettings(context)
+                        },
                         headlineContent = {
                             Text(stringResource(R.string.pref_notification_disabled))
                         },
@@ -97,7 +101,7 @@ private fun ScreenContent() {
 
             item {
                 ListItem(
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.tvFocusOutline().clickable {
                         showProgress = !showProgress
                         context.save(PREFERENCE_NOTIFICATION_PROGRESS, showProgress)
                     },
@@ -136,7 +140,7 @@ private fun ScreenContent() {
                 channels.forEach { (channelId, nameRes) ->
                     item {
                         ListItem(
-                            modifier = Modifier.clickable {
+                            modifier = Modifier.tvFocusOutline().clickable {
                                 openChannelSettings(context, channelId)
                             },
                             headlineContent = { Text(stringResource(nameRes)) }

@@ -37,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -51,7 +52,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel as composeViewModel
-import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.aurora.gplayapi.session.TokenType
@@ -59,6 +59,7 @@ import com.aurora.store.AuroraApp
 import com.aurora.store.R
 import com.aurora.store.data.event.AuthEvent
 import com.aurora.store.data.model.AuthState
+import com.aurora.store.tv.ui.commons.Button
 import com.aurora.store.util.AC2DMUtil
 import com.aurora.store.viewmodel.auth.AuthViewModel
 import kotlinx.coroutines.CoroutineStart
@@ -281,11 +282,16 @@ fun GoogleLoginScreen(
         }
     }
 
+    var showHelp by remember { mutableStateOf(false) }
     Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Button(
                 onClick = { goBack() },
                 enabled = !session.inFlight,
@@ -295,7 +301,10 @@ fun GoogleLoginScreen(
             }
             Text(
                 stringResource(R.string.tv_google_title),
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
             Button(
                 enabled = !session.busy,
@@ -326,9 +335,20 @@ fun GoogleLoginScreen(
             ) {
                 Text(stringResource(R.string.tv_google_open_page))
             }
+            Button(onClick = { showHelp = !showHelp }) {
+                Text(stringResource(R.string.tv_google_help))
+            }
         }
-        Text(stringResource(R.string.tv_google_limitations))
-        Text(stringResource(R.string.tv_google_remote_hint))
+        if (showHelp) {
+            Text(
+                stringResource(R.string.tv_google_limitations),
+                style = MaterialTheme.typography.bodySmall
+            )
+            Text(
+                stringResource(R.string.tv_google_remote_hint),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
         session.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
         if (session.busy) {
             Text(stringResource(R.string.tv_google_finishing))
@@ -354,6 +374,11 @@ fun GoogleLoginScreen(
                                 web.settings.apply {
                                     javaScriptEnabled = true
                                     domStorageEnabled = true
+                                    useWideViewPort = true
+                                    loadWithOverviewMode = true
+                                    setSupportZoom(true)
+                                    builtInZoomControls = true
+                                    displayZoomControls = false
                                     allowFileAccess = false
                                     allowContentAccess = false
                                     mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW

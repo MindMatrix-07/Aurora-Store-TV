@@ -19,4 +19,7 @@
     <string name="tv_more_apps">Load more apps</string>
     <string name="tv_more_row">More in %1$s</string>
     <string name="tv_remote_hint">Use your remote to explore · Select to open</string>
+    <string name="tv_welcomes_you">Welcomes You</string>
+    <string name="tv_google_help">Sign-in help</string>
+    <string name="tv_downloads_empty">Your downloads will appear here</string>
 </resources>

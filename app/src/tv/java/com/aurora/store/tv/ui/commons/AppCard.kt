@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,7 +34,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.zIndex
-import androidx.tv.material3.Card
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
@@ -41,6 +41,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.aurora.gplayapi.model.App
 import com.aurora.store.R
+import com.aurora.store.compose.composable.tvFocusOutline
 
 /**
  * Banner-style focusable app card: the app's [App.coverArtwork] banner fills the card with a
@@ -61,6 +62,7 @@ fun AppCard(app: App, onClick: () -> Unit, modifier: Modifier = Modifier) {
             .width(dimensionResource(R.dimen.tv_app_card_width))
             .zIndex(if (focused) 1f else 0f)
             .onFocusChanged { focused = it.hasFocus }
+            .tvFocusOutline()
     ) {
         Box(
             modifier = Modifier

@@ -46,11 +46,11 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import com.aurora.store.R
+import com.aurora.store.tv.ui.commons.Button
 import com.aurora.store.tv.viewmodel.AccountAction
 import com.aurora.store.tv.viewmodel.AccountConfirmation
 import com.aurora.store.tv.viewmodel.AccountsError

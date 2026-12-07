@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2026 Aurora OSS
  * SPDX-FileCopyrightText: 2025 The Calyx Institute
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -57,7 +58,13 @@ fun Info(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = { if (onClick != null) onClick() }, enabled = onClick != null)
+            .tvFocusOutline().clickable(onClick = {
+                if (onClick !=
+                    null
+                ) {
+                    onClick()
+                }
+            }, enabled = onClick != null)
             .padding(
                 horizontal = dimensionResource(R.dimen.spacing_medium),
                 vertical = dimensionResource(R.dimen.spacing_xsmall)

@@ -6,7 +6,6 @@
 
 package com.aurora.store.tv.ui.home
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,9 +32,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Border
-import androidx.tv.material3.Button
-import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
@@ -43,14 +39,18 @@ import com.aurora.extensions.requiresObbDir
 import com.aurora.store.AuroraApp
 import com.aurora.store.R
 import com.aurora.store.compose.composable.app.AnimatedAppIcon
+import com.aurora.store.compose.composable.tvFocusOutline
 import com.aurora.store.data.event.InstallerEvent
 import com.aurora.store.data.model.DownloadStatus
 import com.aurora.store.data.model.StorageRequirement
 import com.aurora.store.data.room.download.Download
 import com.aurora.store.data.room.update.Update
+import com.aurora.store.tv.ui.commons.Button
 import com.aurora.store.tv.ui.details.InstallErrorDialog
 import com.aurora.store.tv.ui.details.StorageWarningDialog
+import com.aurora.store.tv.ui.details.UpdateReviewTarget
 import com.aurora.store.tv.ui.details.rememberInstallWithPermissions
+import com.aurora.store.tv.ui.details.rememberUpdateReview
 import com.aurora.store.util.CommonUtil
 import com.aurora.store.viewmodel.all.UpdatesViewModel
 
@@ -62,6 +62,7 @@ fun UpdatesSection(
 ) {
     val context = LocalContext.current
     val installWithPermissions = rememberInstallWithPermissions()
+    val reviewUpdates = rememberUpdateReview(viewModel::getNewTrackers)
     // updates is StateFlow<List<Update>?> — null means the initial (pre-check) loading state.
     val updates by viewModel.updates.collectAsStateWithLifecycle()
     val downloads by viewModel.downloadsList.collectAsStateWithLifecycle()
@@ -198,12 +199,25 @@ fun UpdatesSection(
                                             !it.key.isIncompatible &&
                                                 it.value?.status != DownloadStatus.INSTALLING
                                         }.map { it.key }
-                                        installWithPermissions(
-                                            selected.any {
-                                                it.fileList.requiresObbDir()
+                                        reviewUpdates(
+                                            selected.map {
+                                                UpdateReviewTarget(
+                                                    it.packageName,
+                                                    it.newPermissions
+                                                )
                                             }
-                                        ) {
-                                            viewModel.downloadAll(selected)
+                                        ) { approved ->
+                                            val accepted = selected.filter {
+                                                it.packageName in
+                                                    approved
+                                            }
+                                            installWithPermissions(
+                                                accepted.any {
+                                                    it.fileList.requiresObbDir()
+                                                }
+                                            ) {
+                                                viewModel.downloadAll(accepted)
+                                            }
                                         }
                                     }
                                 },
@@ -239,8 +253,17 @@ fun UpdatesSection(
                                 }
                             },
                             onUpdate = {
-                                installWithPermissions(entry.key.fileList.requiresObbDir()) {
-                                    viewModel.download(entry.key)
+                                reviewUpdates(
+                                    listOf(
+                                        UpdateReviewTarget(
+                                            entry.key.packageName,
+                                            entry.key.newPermissions
+                                        )
+                                    )
+                                ) {
+                                    installWithPermissions(entry.key.fileList.requiresObbDir()) {
+                                        viewModel.download(entry.key)
+                                    }
                                 }
                             },
                             onCancel = { viewModel.cancelDownload(entry.key.packageName) }
@@ -298,29 +321,11 @@ private fun UpdateItem(
         horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_medium))
     ) {
         val focusShape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium))
-        Surface(
+        androidx.compose.material3.Surface(
             onClick = onClick,
-            modifier = Modifier.weight(1f),
-            shape = ClickableSurfaceDefaults.shape(focusShape),
-            // Keep the same fill in every state: tv-material's bright focused container colour washed
-            // out the secondary text. Focus is conveyed by the outline alone.
-            colors = ClickableSurfaceDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                pressedContainerColor = MaterialTheme.colorScheme.surface
-            ),
-            // A wide row scaled up on focus overdraws the action button and the side nav; keep it at
-            // rest size and mark focus with a card-like outline instead.
-            scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-            border = ClickableSurfaceDefaults.border(
-                focusedBorder = Border(
-                    border = BorderStroke(
-                        width = dimensionResource(R.dimen.tv_focus_border),
-                        color = MaterialTheme.colorScheme.border
-                    ),
-                    shape = focusShape
-                )
-            )
+            modifier = Modifier.weight(1f).tvFocusOutline(),
+            shape = focusShape,
+            color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
         ) {
             Row(
                 modifier = Modifier

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,19 +34,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.aurora.gplayapi.model.ContentType
 import com.aurora.store.HomeStash
 import com.aurora.store.R
 import com.aurora.store.data.model.ViewState
+import com.aurora.store.tv.ui.commons.Button
+import com.aurora.store.util.Preferences
 import com.aurora.store.viewmodel.homestream.StreamViewModel
 
 internal enum class HomeSection(@StringRes val title: Int) {
@@ -57,7 +59,16 @@ internal enum class HomeSection(@StringRes val title: Int) {
 
 @Composable
 fun HomeScreen(onAppClick: (String) -> Unit, onSettings: () -> Unit = {}) {
-    var section by rememberSaveable { mutableStateOf(HomeSection.APPS) }
+    val context = LocalContext.current
+    val defaultSection = remember {
+        when (Preferences.getInteger(context, Preferences.PREFERENCE_DEFAULT_SELECTED_TAB)) {
+            1 -> HomeSection.GAMES
+            2 -> HomeSection.UPDATES
+            else -> HomeSection.APPS
+        }
+    }
+    var section by rememberSaveable { mutableStateOf(defaultSection) }
+    val forYouEnabled = Preferences.getBoolean(context, Preferences.PREFERENCE_FOR_YOU, true)
     val sectionState = rememberSaveableStateHolder()
     var lastAppFocus by rememberSaveable { mutableStateOf<String?>(null) }
     val appsViewModel: StreamViewModel = hiltViewModel(key = "tv_stream_apps")
@@ -67,11 +78,12 @@ fun HomeScreen(onAppClick: (String) -> Unit, onSettings: () -> Unit = {}) {
     val tabFocus = remember { HomeSection.entries.associateWith { FocusRequester() } }
     val settingsFocus = remember { FocusRequester() }
     var contentFocused by remember { mutableStateOf(false) }
-    var lastHeaderFocus by rememberSaveable { mutableStateOf(HomeSection.APPS.name) }
+    var lastHeaderFocus by rememberSaveable { mutableStateOf(defaultSection.name) }
     var restoreContent by rememberSaveable { mutableStateOf(false) }
 
     // Check the ViewModel instead of saving a loaded flag which outlives data after process death.
-    LaunchedEffect(section) {
+    LaunchedEffect(section, forYouEnabled) {
+        if (!forYouEnabled) return@LaunchedEffect
         when (section) {
             HomeSection.APPS -> if (appsState ==
                 null
@@ -145,24 +157,30 @@ fun HomeScreen(onAppClick: (String) -> Unit, onSettings: () -> Unit = {}) {
 
                         @Suppress("UNCHECKED_CAST")
                         val stash = (state as? ViewState.Success<*>)?.data as? HomeStash
-                        when (state) {
-                            is ViewState.Success<*> -> StreamRows(
-                                streamBundle = stash?.get(category),
-                                onAppClick = { onAppClick(it.packageName) },
-                                onLoadMore = { viewModel.observe(category) },
-                                onLoadCluster = { viewModel.observeCluster(category, it) },
-                                restoreFocusKey = if (restoreContent) lastAppFocus else null,
-                                onFocusKeyChanged = { lastAppFocus = it }
-                            )
-                            is ViewState.Error -> TvStatus(
-                                message = stringResource(R.string.tv_load_error),
-                                action = stringResource(R.string.action_retry),
-                                onAction = { viewModel.getStreamBundle(category) }
-                            )
-                            ViewState.Empty -> TvStatus(stringResource(R.string.no_apps_available))
-                            else -> CircularProgressIndicator(
-                                modifier = Modifier.align(Alignment.Center)
-                            )
+                        if (!forYouEnabled) {
+                            TopChartsSection(category, onAppClick)
+                        } else {
+                            when (state) {
+                                is ViewState.Success<*> -> StreamRows(
+                                    streamBundle = stash?.get(category),
+                                    onAppClick = { onAppClick(it.packageName) },
+                                    onLoadMore = { viewModel.observe(category) },
+                                    onLoadCluster = { viewModel.observeCluster(category, it) },
+                                    restoreFocusKey = if (restoreContent) lastAppFocus else null,
+                                    onFocusKeyChanged = { lastAppFocus = it }
+                                )
+                                is ViewState.Error -> TvStatus(
+                                    message = stringResource(R.string.tv_load_error),
+                                    action = stringResource(R.string.action_retry),
+                                    onAction = { viewModel.getStreamBundle(category) }
+                                )
+                                ViewState.Empty -> TvStatus(
+                                    stringResource(R.string.no_apps_available)
+                                )
+                                else -> CircularProgressIndicator(
+                                    modifier = Modifier.align(Alignment.Center)
+                                )
+                            }
                         }
                     }
                 }
@@ -198,7 +216,7 @@ internal fun HomeTopNavigation(
                 modifier = Modifier.focusRequester(tabFocus.getValue(item))
                     .onFocusChanged { if (it.isFocused) onHeaderFocus(item.name) }
                     .semantics { selected = item == section },
-                colors = ButtonDefaults.colors(
+                colors = ButtonDefaults.buttonColors(
                     containerColor = if (item == section) {
                         MaterialTheme.colorScheme.surfaceVariant
                     } else {
@@ -208,9 +226,7 @@ internal fun HomeTopNavigation(
                         MaterialTheme.colorScheme.primary
                     } else {
                         MaterialTheme.colorScheme.onSurface
-                    },
-                    focusedContainerColor = MaterialTheme.colorScheme.primary,
-                    focusedContentColor = MaterialTheme.colorScheme.onPrimary
+                    }
                 )
             ) { Text(stringResource(item.title)) }
         }

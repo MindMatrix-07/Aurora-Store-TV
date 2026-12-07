@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2025 The Calyx Institute
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -51,6 +52,7 @@ import com.aurora.extensions.isIgnoringBatteryOptimizations
 import com.aurora.extensions.isTAndAbove
 import com.aurora.store.R
 import com.aurora.store.compose.composable.TopAppBar
+import com.aurora.store.compose.composable.tvFocusOutline
 import com.aurora.store.compose.navigation.Destination
 import com.aurora.store.compose.preview.ThemePreviewProvider
 import com.aurora.store.compose.ui.preferences.network.SingleChoiceDialog
@@ -255,7 +257,7 @@ private fun ScreenContent(
         ) {
             item {
                 ListItem(
-                    modifier = Modifier.clickable { showAutoDialog = true },
+                    modifier = Modifier.tvFocusOutline().clickable { showAutoDialog = true },
                     headlineContent = { Text(stringResource(R.string.pref_updates_auto)) },
                     supportingContent = { Text(autoEntries.getOrElse(autoMode) { "" }) }
                 )
@@ -263,7 +265,9 @@ private fun ScreenContent(
             if (autoEnabled) {
                 item {
                     ListItem(
-                        modifier = Modifier.clickable { showFrequencyDialog = true },
+                        modifier = Modifier.tvFocusOutline().clickable {
+                            showFrequencyDialog = true
+                        },
                         headlineContent = {
                             Text(stringResource(R.string.pref_updates_check_frequency))
                         },
@@ -274,7 +278,10 @@ private fun ScreenContent(
                 }
                 item {
                     ListItem(
-                        modifier = Modifier.clickable { showRestrictionsDialog = true },
+                        modifier = Modifier.tvFocusOutline().clickable {
+                            showRestrictionsDialog =
+                                true
+                        },
                         headlineContent = {
                             Text(stringResource(R.string.pref_updates_restrictions_title))
                         },
@@ -292,7 +299,7 @@ private fun ScreenContent(
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.tvFocusOutline().clickable {
                         onNavigateTo(Destination.SourceFilters)
                     },
                     headlineContent = {
@@ -309,7 +316,7 @@ private fun ScreenContent(
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.tvFocusOutline().clickable {
                         filterFDroid = !filterFDroid
                         context.save(PREFERENCE_FILTER_FDROID, filterFDroid)
                         onCheckUpdatesNow()
@@ -332,7 +339,7 @@ private fun ScreenContent(
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.tvFocusOutline().clickable {
                         updatesExtended = !updatesExtended
                         context.save(PREFERENCE_UPDATES_EXTENDED, updatesExtended)
                         onCheckUpdatesNow()
@@ -355,7 +362,7 @@ private fun ScreenContent(
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.tvFocusOutline().clickable {
                         warnTrackers = !warnTrackers
                         context.save(PREFERENCE_UPDATES_WARN_TRACKERS, warnTrackers)
                     },
@@ -378,7 +385,7 @@ private fun ScreenContent(
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.tvFocusOutline().clickable {
                         warnPermissions = !warnPermissions
                         context.save(PREFERENCE_UPDATES_WARN_PERMISSIONS, warnPermissions)
                     },
@@ -407,7 +414,7 @@ private fun ScreenContent(
                         if (enabled) onCheckUpdatesNow() else onDeleteSelfUpdate()
                     }
                     ListItem(
-                        modifier = Modifier.clickable {
+                        modifier = Modifier.tvFocusOutline().clickable {
                             onSelfUpdateChanged(!selfUpdateEnabled)
                         },
                         headlineContent = { Text(stringResource(R.string.pref_self_update)) },
@@ -458,7 +465,7 @@ private fun UpdatesRestrictionsDialog(onUpdateAutomatedCheck: () -> Unit, onDism
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable {
+                        .tvFocusOutline().clickable {
                             metered = !metered
                             Preferences.putBoolean(
                                 context,
@@ -484,7 +491,7 @@ private fun UpdatesRestrictionsDialog(onUpdateAutomatedCheck: () -> Unit, onDism
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable {
+                        .tvFocusOutline().clickable {
                             idle = !idle
                             Preferences.putBoolean(
                                 context,
@@ -510,7 +517,7 @@ private fun UpdatesRestrictionsDialog(onUpdateAutomatedCheck: () -> Unit, onDism
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable {
+                        .tvFocusOutline().clickable {
                             battery = !battery
                             Preferences.putBoolean(
                                 context,

@@ -28,6 +28,12 @@ sealed class Screen : NavKey {
     data object Settings : Screen()
 
     @Serializable
+    data class Preference(val page: PreferencePage) : Screen()
+
+    @Serializable
+    data object Downloads : Screen()
+
+    @Serializable
     data object Accounts : Screen()
 
     @Serializable
@@ -38,4 +44,19 @@ sealed class Screen : NavKey {
 
     @Serializable
     data class AppDetails(val packageName: String) : Screen()
+}
+
+@Serializable
+enum class PreferencePage {
+    PERMISSIONS,
+    INSTALLATION,
+    INSTALLER,
+    LANGUAGES,
+    UI,
+    NOTIFICATIONS,
+    NETWORK,
+    UPDATES,
+    SOURCE_FILTERS,
+    SECURITY,
+    DISPENSER
 }

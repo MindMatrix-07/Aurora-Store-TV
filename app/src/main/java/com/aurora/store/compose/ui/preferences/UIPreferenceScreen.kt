@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-07.
  * SPDX-FileCopyrightText: 2025 The Calyx Institute
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -30,6 +31,7 @@ import com.aurora.extensions.isSAndAbove
 import com.aurora.extensions.setAppTheme
 import com.aurora.store.R
 import com.aurora.store.compose.composable.TopAppBar
+import com.aurora.store.compose.composable.tvFocusOutline
 import com.aurora.store.compose.preview.ThemePreviewProvider
 import com.aurora.store.compose.ui.preferences.network.SingleChoiceDialog
 import com.aurora.store.util.Preferences
@@ -117,7 +119,7 @@ private fun ScreenContent() {
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable { showThemeDialog = true },
+                    modifier = Modifier.tvFocusOutline().clickable { showThemeDialog = true },
                     headlineContent = { Text(stringResource(R.string.pref_ui_theme)) },
                     supportingContent = { Text(themeEntries.getOrElse(themeStyle) { "" }) }
                 )
@@ -125,7 +127,7 @@ private fun ScreenContent() {
             if (isSAndAbove) {
                 item {
                     ListItem(
-                        modifier = Modifier.clickable {
+                        modifier = Modifier.tvFocusOutline().clickable {
                             dynamicColors = !dynamicColors
                             context.save(PREFERENCE_DYNAMIC_COLORS, dynamicColors)
                         },
@@ -151,7 +153,7 @@ private fun ScreenContent() {
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable { showTabDialog = true },
+                    modifier = Modifier.tvFocusOutline().clickable { showTabDialog = true },
                     headlineContent = { Text(stringResource(R.string.pref_ui_layout_tab)) },
                     supportingContent = { Text(tabEntries.getOrElse(selectedTab) { "" }) }
                 )
@@ -162,7 +164,7 @@ private fun ScreenContent() {
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.tvFocusOutline().clickable {
                         forYou = !forYou
                         context.save(PREFERENCE_FOR_YOU, forYou)
                     },

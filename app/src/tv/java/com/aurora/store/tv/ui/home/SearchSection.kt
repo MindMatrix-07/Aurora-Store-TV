@@ -6,6 +6,7 @@
 
 package com.aurora.store.tv.ui.home
 
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -32,7 +33,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -42,10 +49,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
-import androidx.tv.material3.Button
 import androidx.tv.material3.Text as TvText
 import com.aurora.store.R
 import com.aurora.store.tv.ui.commons.AppCard
+import com.aurora.store.tv.ui.commons.Button
 import com.aurora.store.viewmodel.search.SearchViewModel
 import kotlinx.coroutines.android.awaitFrame
 import kotlinx.coroutines.flow.collectLatest
@@ -65,6 +72,8 @@ fun SearchSection(
     val results = viewModel.apps.collectAsLazyPagingItems()
 
     val focusRequester = remember { FocusRequester() }
+    val resultsFocus = remember { FocusRequester() }
+    var focusResults by remember { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
 
     // Saved UI state can outlive a ViewModel after process death. Rebuild that query's pager.
@@ -85,6 +94,15 @@ fun SearchSection(
         }
     }
 
+    val resultsReady =
+        searched && results.itemCount > 0 && results.loadState.refresh is LoadState.NotLoading
+    LaunchedEffect(resultsReady, focusResults) {
+        if (resultsReady && focusResults) {
+            awaitFrame()
+            if (resultsFocus.requestFocus()) focusResults = false
+        }
+    }
+
     // The ViewModel debounces queries and cancels obsolete suggestion lookups.
     LaunchedEffect(Unit) {
         snapshotFlow { query }.collectLatest { viewModel.fetchSuggestions(it) }
@@ -96,6 +114,7 @@ fun SearchSection(
         query = trimmed
         viewModel.search(trimmed)
         searched = true
+        focusResults = true
         keyboard?.hide()
     }
 
@@ -120,6 +139,7 @@ fun SearchSection(
                 modifier = Modifier
                     .weight(1f)
                     .focusRequester(focusRequester)
+                    .searchResultsNavigation(resultsReady, resultsFocus) { keyboard?.hide() }
             )
             Button(onClick = { runSearch(query) }, enabled = query.isNotBlank()) {
                 TvText(stringResource(R.string.action_search))
@@ -167,7 +187,7 @@ fun SearchSection(
                     top = dimensionResource(R.dimen.spacing_large),
                     bottom = dimensionResource(R.dimen.spacing_medium)
                 ),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).focusRequester(resultsFocus).focusGroup()
             ) {
                 items(
                     count = results.itemCount,
@@ -192,3 +212,18 @@ fun SearchSection(
         }
     }
 }
+
+/** A text field otherwise consumes Down as cursor navigation even with results underneath it. */
+internal fun Modifier.searchResultsNavigation(
+    resultsReady: Boolean,
+    resultsFocus: FocusRequester,
+    hideKeyboard: () -> Unit
+): Modifier = focusProperties { if (resultsReady) down = resultsFocus }
+    .onPreviewKeyEvent { event ->
+        if (resultsReady && event.key == Key.DirectionDown && event.type == KeyEventType.KeyDown) {
+            hideKeyboard()
+            resultsFocus.requestFocus()
+        } else {
+            false
+        }
+    }
