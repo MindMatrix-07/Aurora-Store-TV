@@ -45,7 +45,9 @@ internal fun DetailsMetadata(app: App) {
         if (app.installs >
             0
         ) {
-            add(stringResource(R.string.tv_install_count, CommonUtil.addDiPrefix(app.installs)))
+            CommonUtil.addDiPrefix(app.installs)?.takeIf { it.isNotBlank() }?.let { count ->
+                add(stringResource(R.string.tv_install_count, count))
+            }
         }
         if (app.size > 0) add(Formatter.formatShortFileSize(context, app.size))
         if (app.updatedOn.isNotBlank()) add(app.updatedOn)
