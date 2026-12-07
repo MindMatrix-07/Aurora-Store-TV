@@ -47,6 +47,7 @@ import com.aurora.store.HomeStash
 import com.aurora.store.R
 import com.aurora.store.data.model.ViewState
 import com.aurora.store.tv.ui.commons.Button
+import com.aurora.store.tv.ui.commons.StoreLogo
 import com.aurora.store.util.Preferences
 import com.aurora.store.viewmodel.homestream.StreamViewModel
 
@@ -204,12 +205,9 @@ internal fun HomeTopNavigation(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = stringResource(R.string.tv_brand),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f)
-        )
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            StoreLogo()
+        }
         HomeSection.entries.forEach { item ->
             Button(
                 onClick = { onSection(item) },

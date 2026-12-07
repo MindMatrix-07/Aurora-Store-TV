@@ -87,6 +87,17 @@ and permission-review confirmation. These require a connected device to run;
 compiling their APK does not establish runtime correctness. Live Google login,
 Shizuku permissions/installation and visual fidelity remain unverified.
 
+## Development build 4
+
+Version code 80, version suffix `-tv-dev.4`. Home navigation displays the original
+colored `ic_logo_alt` artwork in place of the text wordmark. App details use a
+single title inside a compact header panel, a separately aligned install action,
+smaller screenshot thumbnails and consistent content margins. Unavailable
+version/size/date metadata is omitted instead of showing misleading zero values
+or empty badges. Existing download, installer, touch and remote behavior is retained.
+The details Back action is also available during loading or failure. Device
+screenshots of this revision are still needed to verify its final appearance.
+
 ## Identity, attribution, and signing
 
 This fork is not an official Aurora OSS or Google release. Google, Google Play,

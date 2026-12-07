@@ -12,13 +12,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +37,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.core.text.HtmlCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,13 +56,12 @@ import com.aurora.store.compose.ui.details.composable.Compatibility
 import com.aurora.store.compose.ui.details.composable.DataSafety
 import com.aurora.store.compose.ui.details.composable.DeveloperDetails
 import com.aurora.store.compose.ui.details.composable.Privacy
-import com.aurora.store.compose.ui.details.composable.Screenshots
-import com.aurora.store.compose.ui.details.composable.Tags
 import com.aurora.store.data.model.AppState
 import com.aurora.store.data.model.DownloadStatus
 import com.aurora.store.data.model.StorageRequirement
 import com.aurora.store.data.model.resolveTrackers
 import com.aurora.store.tv.ui.commons.Button
+import com.aurora.store.tv.ui.commons.StoreLogo
 import com.aurora.store.tv.ui.downloads.DownloadProgress
 import com.aurora.store.util.PackageUtil
 import com.aurora.store.viewmodel.details.AppDetailsViewModel
@@ -121,6 +126,7 @@ fun AppDetailsScreen(
             ),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Button(onClick = onBack) { Text(stringResource(R.string.action_back)) }
             val currentState = state
             if (currentState is AppState.Error) {
                 currentState.message?.let { Text(it) }
@@ -182,7 +188,8 @@ fun AppDetailsScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Button(onClick = onBack) { Text(stringResource(R.string.action_back)) }
-            Text(loadedApp.displayName, modifier = Modifier.weight(1f), maxLines = 1)
+            StoreLogo()
+            Spacer(Modifier.weight(1f))
             Button(onClick = onDownloads) { Text(stringResource(R.string.action_filter_downloads)) }
         }
         LazyColumn(
@@ -193,98 +200,102 @@ fun AppDetailsScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_large))
         ) {
-            item {
-                Row(
-                    modifier = Modifier.padding(
-                        horizontal = dimensionResource(R.dimen.tv_content_padding)
-                    ),
-                    horizontalArrangement = Arrangement.spacedBy(
-                        dimensionResource(R.dimen.spacing_large)
-                    ),
-                    verticalAlignment = Alignment.CenterVertically
+            item(key = "app-header") {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLow
                 ) {
-                    AnimatedAppIcon(
-                        modifier = Modifier.size(dimensionResource(R.dimen.tv_detail_icon_size)),
-                        iconUrl = loadedApp.iconArtwork.url,
-                        progress = state.progress(),
-                        inProgress = state.inProgress()
-                    )
-
                     Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(
-                            dimensionResource(R.dimen.spacing_xsmall)
-                        )
+                        modifier = Modifier.fillMaxWidth().padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(20.dp)
                     ) {
-                        Text(
-                            text = loadedApp.displayName,
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                        Text(
-                            text = loadedApp.developerName,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = when (download?.status) {
-                                DownloadStatus.FAILED, DownloadStatus.UNAVAILABLE,
-                                DownloadStatus.CANCELLED, DownloadStatus.AWAITING_INSTALL ->
-                                    stringResource(download!!.status.localized)
-                                else -> statusText(
-                                    loadedApp.versionName,
-                                    loadedApp.versionCode,
-                                    state
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(24.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            AnimatedAppIcon(
+                                modifier = Modifier.size(88.dp),
+                                iconUrl = loadedApp.iconArtwork.url,
+                                progress = state.progress(),
+                                inProgress = state.inProgress()
+                            )
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    loadedApp.displayName,
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
                                 )
-                            },
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                        InstallButton(
-                            state = state,
-                            canInstall = loadedApp.isFree ||
-                                canDownload ||
-                                download?.status in DownloadStatus.installable,
-                            onInstall = {
-                                val permissions = if (PackageUtil.isInstalled(
+                                if (loadedApp.developerName.isNotBlank()) {
+                                    Text(
+                                        loadedApp.developerName,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                val status =
+                                    statusText(loadedApp.versionName, loadedApp.versionCode, state)
+                                if (status.isNotBlank()) {
+                                    Text(status, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                            InstallButton(
+                                state = state,
+                                canInstall = loadedApp.isFree ||
+                                    canDownload ||
+                                    download?.status in DownloadStatus.installable,
+                                onInstall = {
+                                    val permissions = if (PackageUtil.isInstalled(
+                                            context,
+                                            packageName
+                                        )
+                                    ) {
+                                        PackageUtil.getNewPermissions(
+                                            context,
+                                            packageName,
+                                            loadedApp.permissions
+                                        )
+                                    } else {
+                                        emptyList()
+                                    }
+                                    reviewUpdate(
+                                        listOf(UpdateReviewTarget(packageName, permissions))
+                                    ) {
+                                        installWithPermissions(
+                                            loadedApp.fileList.requiresObbDir()
+                                        ) {
+                                            viewModel.enqueueDownload(loadedApp)
+                                        }
+                                    }
+                                },
+                                onCancel = { viewModel.cancelDownload(loadedApp) },
+                                onOpen = {
+                                    val launchIntent = PackageUtil.getLaunchIntent(
                                         context,
                                         packageName
                                     )
-                                ) {
-                                    PackageUtil.getNewPermissions(
-                                        context,
-                                        packageName,
-                                        loadedApp.permissions
-                                    )
-                                } else {
-                                    emptyList()
-                                }
-                                reviewUpdate(listOf(UpdateReviewTarget(packageName, permissions))) {
-                                    installWithPermissions(loadedApp.fileList.requiresObbDir()) {
-                                        viewModel.enqueueDownload(loadedApp)
-                                    }
-                                }
-                            },
-                            onCancel = { viewModel.cancelDownload(loadedApp) },
-                            onOpen = {
-                                val launchIntent = PackageUtil.getLaunchIntent(context, packageName)
-                                if (launchIntent != null) {
-                                    try {
-                                        context.startActivity(launchIntent)
-                                    } catch (_: ActivityNotFoundException) {
+                                    if (launchIntent != null) {
+                                        try {
+                                            context.startActivity(launchIntent)
+                                        } catch (_: ActivityNotFoundException) {
+                                            context.toast(R.string.unable_to_open)
+                                        }
+                                    } else {
                                         context.toast(R.string.unable_to_open)
                                     }
-                                } else {
-                                    context.toast(R.string.unable_to_open)
-                                }
-                            },
-                            modifier = Modifier.focusRequester(focusRequester)
-                                .onFocusChanged { headerFocused = it.hasFocus }
-                        )
+                                },
+                                modifier = Modifier.width(144.dp).focusRequester(focusRequester)
+                                    .onFocusChanged { headerFocused = it.hasFocus }
+                            )
+                        }
+                        DetailsMetadata(loadedApp)
                         download?.let { DownloadProgress(it) }
                     }
                 }
             }
-
-            item { Column(Modifier.tvFocusOutline().focusable()) { Tags(app = loadedApp) } }
 
             if (loadedApp.changes.isNotBlank()) {
                 item {
@@ -319,21 +330,25 @@ fun AppDetailsScreen(
 
             if (loadedApp.screenshots.isNotEmpty()) {
                 item {
-                    Screenshots(
+                    DetailsScreenshots(
                         screenshots = loadedApp.screenshots,
-                        onNavigateToScreenshot = { screenshotIndex = it }
+                        onScreenshot = { screenshotIndex = it }
                     )
                 }
             }
 
             item {
                 Column(
-                    Modifier.padding(horizontal = dimensionResource(R.dimen.tv_content_padding))
+                    Modifier.padding(horizontal = 16.dp)
                 ) {
                     Button(onClick = { showReviews = !showReviews }) {
                         Text(stringResource(R.string.details_ratings))
                     }
-                    Text("${loadedApp.rating.average} / 5  •  ${loadedApp.rating.abbreviatedLabel}")
+                    if (loadedApp.rating.average > 0) {
+                        Text(
+                            "${loadedApp.rating.average} / 5  •  ${loadedApp.rating.abbreviatedLabel}"
+                        )
+                    }
                     if (showReviews) {
                         featuredReviews.forEach { review ->
                             Text(
@@ -445,10 +460,14 @@ private fun statusText(versionName: String, versionCode: Long, state: AppState):
         is AppState.Queued -> stringResource(R.string.status_queued)
         is AppState.Purchasing -> stringResource(R.string.preparing_to_download)
         is AppState.Verifying -> stringResource(R.string.verifying_downloads)
-        is AppState.Installed -> stringResource(
-            R.string.version,
-            state.versionName,
-            state.versionCode
-        )
-        else -> stringResource(R.string.version, versionName, versionCode)
+        is AppState.Installed -> if (state.versionName.isNotBlank() && state.versionCode > 0) {
+            stringResource(R.string.version, state.versionName, state.versionCode)
+        } else {
+            ""
+        }
+        else -> if (versionName.isNotBlank() && versionCode > 0) {
+            stringResource(R.string.version, versionName, versionCode)
+        } else {
+            ""
+        }
     }

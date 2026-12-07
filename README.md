@@ -4,7 +4,9 @@
 
 An experimental Android TV adaptation of [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore), with remote navigation, a dark store layout, app browsing, search, details, downloads, updates, and TV onboarding.
 
-**Development build 3** restores the original Aurora settings categories, including installer selection (Shizuku/Sui, root and companion installers when available), languages, appearance, notifications, network, updates/source filters, and security. Accounts, About, and the new TV Downloads page are accessible from Settings. Appearance and default-tab preferences now apply to TV; disabling For You shows the public top chart.
+**Development build 4** replaces the home wordmark with the original Aurora Store logo and tidies app details: a single title, aligned icon/details/install action, compact metadata with missing fields omitted, and smaller screenshot thumbnails.
+
+Development build 3 restores the original Aurora settings categories, including installer selection (Shizuku/Sui, root and companion installers when available), languages, appearance, notifications, network, updates/source filters, and security. Accounts, About, and the new TV Downloads page are accessible from Settings. Appearance and default-tab preferences now apply to TV; disabling For You shows the public top chart.
 
 This update replaces expanding TV buttons/cards with touch- and remote-operable controls, routes D-pad Down out of the search field, keeps the app-details navigation visible, and scrolls the details header fully into view when its install action receives focus. Onboarding says “Welcomes You” and uses a compact Finish action. Google sign-in has a compact header and expandable help, leaving more space for its scrollable web form.
 

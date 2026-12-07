@@ -48,7 +48,7 @@ The larger cards and simplified navigation below are deliberate fork choices.
 | --- | --- |
 | Theme | Upstream appearance and dynamic-color preferences mirrored into Material3 and TV theme locals |
 | Text and accent | Derived from the selected upstream color scheme |
-| Header | Aurora wordmark, flexible space, Search / Apps / Games / Updates tabs and a Settings button; 48 dp horizontal and 20 dp vertical padding |
+| Header | Original colored Aurora Store logo, flexible space, Search / Apps / Games / Updates tabs and a Settings button; 48 dp horizontal and 20 dp vertical padding |
 | Tabs | Select activates; selected fill persists, focus uses a visible outline without enlargement |
 | Hero | First available catalog app, live artwork, dark scrim, title, developer, View app; 236 dp height, 48 dp side inset |
 | Rows | Real catalog titles and app artwork; vertical catalog list containing horizontal app lists |
@@ -56,7 +56,7 @@ The larger cards and simplified navigation below are deliberate fork choices.
 | Row clearance | 20 dp between cards, 12 dp vertical content padding, 24 dp between rows |
 | Pagination | Remote-accessible Load more buttons for rows and catalog |
 | Search | Text field, explicit Search button and IME action, suggestions, adaptive result grid, loading/empty/error/retry states |
-| Details | App icon/title/developer, install or update/open/cancel, progress, metadata, description, screenshot controls, privacy and compatibility sections |
+| Details | Single title in a compact icon/developer/action panel; omit unavailable version/size/date fields; compact metadata, 144 dp screenshot thumbnails, fixed Back/Downloads navigation, privacy and compatibility sections |
 | Updates | Check/update actions, status, optional permission/tracker review, installation permission and errors |
 | Downloads | Live real queue/history, progress/speed/size, cancel/retry/install/details, clear finished; accessible from details and Settings |
 | Settings | Original Aurora categories and subpages, including installer selection/Shizuku, language, appearance, network, notifications, update policy/source filters, security, Accounts, Downloads and About |
