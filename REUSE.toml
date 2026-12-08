@@ -65,3 +65,9 @@ path = "gradle/wrapper/**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2007-2023 Gradle, Inc."
 SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["CONTRIBUTING.md", "SECURITY.md", "POLICY-TV.md", "THIRD_PARTY.md", "docs/upstream/README.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2026 Aurora Store TV fork contributors", "2021-2026 Aurora OSS", "2023-2025 The Calyx Institute"]
+SPDX-License-Identifier = "GPL-3.0-or-later"

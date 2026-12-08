@@ -1,180 +1,95 @@
-> **Unofficial Aurora Store TV fork (modified 2026-12-07).** See [FORK.md](FORK.md) for exact upstream commits, modifications, AI disclosure, build instructions, licensing, and fork signing. No Google or Aurora OSS endorsement. The upstream README is preserved below; its downloads and official release fingerprints do not apply to this fork.
+# Aurora Store TV
 
-# Aurora Store TV — work in progress
+A community-maintained Android TV adaptation of [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore), maintained by **Mindmatrix-07**.
+Browse the Google Play catalog with a remote or touch input, manage accounts,
+and install or update apps using the installer that fits your device.
 
-An experimental Android TV adaptation of [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore), with remote navigation, a dark store layout, app browsing, search, details, downloads, updates, and TV onboarding.
+**Unofficial fork.** This project is not affiliated with or endorsed by Aurora OSS,
+Google, or the developers of apps shown in the catalog. The interface source is
+licensed **GPL-3.0-or-later**; upstream authorship and notices are retained.
 
-**Development build 7** puts Settings before the account avatar, uses consistent 24 dp settings icons, and opens ADB setup only when selecting its installer row. The ADB dialog scrolls on short displays so both fields remain accessible.
-
-Development build 6 adds **Built-in ADB (TCP)** under Installation → Installation method. It uses an authorized legacy network-debugging endpoint to stream APKs and split APKs into Android package-manager sessions without opening the system confirmation activity or requiring Shizuku. It cannot enable debugging itself, override package-manager policy, or connect to wireless-pairing/TLS ports. A Jio/STB device test is still required.
-
-Development build 5 adds a profile avatar and gear button, icons in Settings and details navigation, scrolling details controls, a compact ratings row, and a rotating featured area with fades. The rotation pauses while focused, off-screen or backgrounded. Security includes an opt-in TV-only catalog filter: unconfirmed compatibility is hidden. About credits Mindmatrix-07 and links this fork. Device testing is still required for scroll frame rates, focus and compatibility coverage.
-
-Development build 4 replaces the home wordmark with the original Aurora Store logo and tidies app details: a single title, aligned icon/details/install action, compact metadata with missing fields omitted, and smaller screenshot thumbnails.
-
-Development build 3 restores the original Aurora settings categories, including installer selection (Shizuku/Sui, root and companion installers when available), languages, appearance, notifications, network, updates/source filters, and security. Accounts, About, and the new TV Downloads page are accessible from Settings. Appearance and default-tab preferences now apply to TV; disabling For You shows the public top chart.
-
-This update replaces expanding TV buttons/cards with touch- and remote-operable controls, routes D-pad Down out of the search field, keeps the app-details navigation visible, and scrolls the details header fully into view when its install action receives focus. Onboarding says “Welcomes You” and uses a compact Finish action. Google sign-in has a compact header and expandable help, leaving more space for its scrollable web form.
-
-Downloads shows real queue/history state, determinate download progress, transfer speed, and cancel/retry/install/details actions. The details page shows the same live progress. Optional tracker and permission-change reviews now gate TV update actions, including bulk updates; security app lock uses the upstream lifecycle/authentication gate.
-
-This is an early development build. Google sign-in depends on the device’s WebView and Google accepting the flow. No TV/emulator is attached to the development host, so remote, touch, Shizuku, live authentication and installation behavior still require device verification. See [FORK.md](FORK.md) for recorded build checks.
-
-Remaining development includes:
-
-- Physical-TV testing of remote and touch input, focus/Back behavior, account consent, authentication, Shizuku and other installers, and updates.
-- Other phone-feature parity, including device spoofing, favorites, manual-version downloads and review submission.
-- Visual comparison at matching TV viewports, accessibility, translations, RTL and overscan checks.
-- Fork-owned release signing and distribution, followed by a TV self-update feed.
-
-Build the TV debug APK with JDK 21 and Android SDK 37:
-
-```sh
-bash ./gradlew :app:assembleTvDebug
-```
-
-The APK is written to `app/build/outputs/apk/tv/debug/`. See [FORK.md](FORK.md) for complete build and republishing instructions, and [the TV design notes](android%20tv%20play%20store%20design.md) for scope and reference evidence. The GitHub Actions workflow builds debug APKs and checks the source; it does not publish production releases.
-
-## Original upstream README
-
-# Aurora Store
-
-Aurora Store enables you to search and download apps from the official Google Play store. You can check app descriptions, screenshots, updates, reviews, and download the APK directly from Google Play to your device. 
-
-To use Aurora Store, log in using Google Play account, when you first open and configure Aurora Store.
-
-Unlike a traditional app store, Aurora Store does not own, license or distribute any apps. All apps, app descriptions, screenshots and other content in Aurora Store are directly accessed, downloaded and/or displayed from Google Play. 
-
-Aurora Store works exactly like a door or a browser, allowing you to log in to your Google Play account and find the apps from Google Play. 
-
-*_Please note that Aurora Store does not have any approval, sponsorship or authorization from Google, Google Play, any apps downloaded through Aurora Store or any app developers; neither does Aurora Store have any affiliation, cooperation or connection with them._*
-
-[<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="90">](https://f-droid.org/packages/com.aurora.store/)
-[<img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" alt="Get it on IzzyOnDroid" height="90">](https://apt.izzysoft.de/fdroid/index/apk/com.aurora.store)
-
-## Features
-
-- FOSS: Has GPLv3 licence
-- Beautiful design: Built upon latest Material 3 guidelines
-- Account login: You can login with either personal or an anonymous account
-- Device & Locale spoofing: Change your device and/or locale to access geo locked apps
-- [Exodus Privacy](https://exodus-privacy.eu.org/) integration: Instantly see trackers in app
-- [Plexus](https://plexus.techlore.tech/) integration: Instantly see app compatibility without Google Play Services or with microG
-- Updates blacklisting: Ignore updates for specific apps
-- Download manager
-- Manual downloads: allows you to download older version of apps, provided
-  - The APKs are available with Google
-  - You know the version codes for older versions 
-
-## Limitations
-
-- The underlying API used is reversed engineered from the Google Play Store, changes on side may break it.
-- Provides only base minimum features
-  - Can not download or update paid apps.
-  - Can not update apps/games with [Play Asset Delivery](https://developer.android.com/guide/playcore/asset-delivery)
-- Multiple in-app features are not available if logged in as Anonymous.
-  - Library
-  - Purchase History
-  - Editor's choice
-  - Beta Programs
-  - Review Add/Update
-- Token dispenser server is not super reliable, downtimes are expected.  
-
-## AI Usage
-
-Aurora Store is developed with the help of AI tooling. Here is what that means.
-
-**In this project**
-
-- AI assistance is used in day to day development: writing and refactoring code,
-  reviewing diffs, and drafting documentation.
-- Nothing gets merged that a maintainer has not read, understood and tested.
-  Generated code is a starting point, not a finished result.
-- Accountability does not change. Whatever ships in Aurora Store is the
-  maintainers' responsibility, no matter how it was written.
-
-**In contributions**
-
-- You are welcome to use AI tooling on your contributions. Just mention it in the
-  merge request description.
-- You are still responsible for what you send. Be ready to explain how your change
-  works, and to show that you built and tested it yourself.
-- Merge requests and issue reports that are plainly unreviewed model output (calls
-  to APIs that do not exist, unrelated changes, made up bug reports) will be closed
-  without review.
-
-## Downloads
-
-Please only download the latest stable releases from one of these sources:
-
-- [Official website](https://auroraoss.com/)
-- [GitLab Releases](https://gitlab.com/AuroraOSS/AuroraStore/-/releases)
-- [IzzyOnDroid](https://apt.izzysoft.de/fdroid/index/apk/com.aurora.store) (reproducible)
-- [F-Droid](https://f-droid.org/packages/com.aurora.store/) (signed by F-Droid, [more details](https://f-droid.org/docs/Signing_Process/))
-- [App Gallery](https://appgallery.huawei.com/app/C110907863) (limited to certain countries)
-
-You can also get latest debug builds signed with AOSP test keys for testing latest changes from our [GitLab Package Registry](https://gitlab.com/AuroraOSS/AuroraStore/-/packages/24103616).
-
-## Certificate Fingerprints
-
-- SHA1: 94:42:75:D7:59:8B:C0:3E:48:85:06:06:42:25:A7:19:90:A2:22:02
-- SHA256: 4C:62:61:57:AD:02:BD:A3:40:1A:72:63:55:5F:68:A7:96:63:FC:3E:13:A4:D4:36:9A:12:57:09:41:AA:28:0F
-
-## Support
-
-Aurora Store v4 is still in on-going development! Bugs are to be expected! Any bug reports are appreciated.
-Please visit [Aurora Wiki](https://gitlab.com/AuroraOSS/AuroraStore/-/wikis/home) for FAQs.
-
-- [Telegram](https://t.me/AuroraSupport)
-- [XDA Developers](https://forum.xda-developers.com/t/app-5-0-aurora-store-open-source-google-play-client.3739733/)
-
-## Permissions
-
-- `android.permission.INTERNET` to download and install/update apps from the Google Play servers
-- `android.permission.ACCESS_NETWORK_STATE` to check internet availability
-- `android.permission.FOREGROUND_SERVICE` to download apps without interruption
-- `android.permission.FOREGROUND_SERVICE_DATA_SYNC` to download apps without interruption
-- `android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` to auto-update apps without interruption (optional)
-- `android.permission.MANAGE_EXTERNAL_STORAGE` to access the OBB directory to download APK expansion files for games or large apps
-- `android.permission.READ_EXTERNAL_STORAGE` to access the OBB directory to download APK expansion files for games or large apps
-- `android.permission.WRITE_EXTERNAL_STORAGE` to access the OBB directory to download APK expansion files for games or large apps
-- `android.permission.QUERY_ALL_PACKAGES` to check updates for all installed apps
-- `android.permission.REQUEST_INSTALL_PACKAGES` to install and update apps
-- `android.permission.REQUEST_DELETE_PACKAGES` to uninstall apps
-- `android.permission.ENFORCE_UPDATE_OWNERSHIP` to silently update apps
-- `android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION` to silently update apps
-- `android.permission.POST_NOTIFICATIONS` to notify user about ongoing downloads, available updates, and errors (optional)
-- `android.permission.USE_CREDENTIALS` to allow users to sign into their personal Google account via microG
+[Download the latest release](https://github.com/MindMatrix-07/Aurora-Store-TV/releases/latest) ·
+[Release notes](https://github.com/MindMatrix-07/Aurora-Store-TV/releases) ·
+[Report an issue](https://github.com/MindMatrix-07/Aurora-Store-TV/issues)
 
 ## Screenshots
 
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-01.png" height="400">
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-03.png" height="400">
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-07.png" height="400">
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-08.png" height="400">
+![Home with featured suggestions and horizontal app rows](docs/screenshots/home.png)
+![App details and installation controls](docs/screenshots/app-details.png)
+![Built-in ADB installer setup](docs/screenshots/adb-installer.png)
 
-## Translations
+These supplied captures show the TV interface. Third-party catalog content and
+artwork remain the property of their respective owners. The Accounts capture
+was intentionally excluded; Accounts has since been redesigned.
 
-Don't see your preferred language? Click on the widget below to help translate Aurora Store!
+## Features
 
-<a href="https://hosted.weblate.org/engage/aurora-store/">
-  <img src="https://hosted.weblate.org/widgets/aurora-store/-/287x66-grey.png" alt="Translation status" />
-</a>
+- Remote and touch navigation with clear focus outlines.
+- Apps and games, search, and a featured carousel that takes turns across loaded sections.
+- Compact app details, screenshots, ratings, download progress, and updates.
+- Anonymous and Google accounts; supported microG account integration.
+- Aurora settings, installer selection, update restrictions, languages, and app lock.
+- Optional **Show Android TV apps only** filter under Settings → Security.
+- **Built-in ADB (TCP)** installation for compatible devices, without a Shizuku app/server.
 
-## Donations
+## Install
 
-You can support Aurora Store's development financially via options below. For more options, checkout the **About** page within the Aurora Store.
+1. Download the APK from [Releases](https://github.com/MindMatrix-07/Aurora-Store-TV/releases/latest).
+2. Open it on your Android TV device and follow Android's installation prompts.
+3. Complete onboarding and choose an account and installer.
 
-[![Liberapay](https://liberapay.com/assets/widgets/donate.svg)](https://liberapay.com/whyorean)
-<a href="https://www.paypal.com/paypalme/AuroraDev">
-  <img src="https://www.paypalobjects.com/webstatic/mktg/logo/AM_mc_vs_dc_ae.jpg" height="45" alt="PayPal">
-</a>
+Requires Android 6.0 (API 23) or newer. The stable package is `com.aurora.store.tv`.
+Earlier debug builds use `com.aurora.store.tv.debug`: the stable app installs
+separately, so configure its accounts again. Future stable updates require the
+same signing identity. APK checksums and the certificate fingerprint accompany
+each release. The release APK does not use the public AOSP debug key.
 
-## Project references
+### Built-in ADB
 
-Aurora Store is based on these projects
+Select **Settings → Installation → Installation method → Built-in ADB (TCP)**.
+Enable network debugging using your firmware's controls, use a loopback address
+(default `127.0.0.1`) or the current device's own address and its actual TCP port,
+and approve Aurora's debugging key. Then test and select the installer.
 
-- [YalpStore](https://github.com/yeriomin/YalpStore)
-- [AppCrawler](https://github.com/Akdeniz/google-play-crawler)
-- [Raccoon](https://github.com/onyxbits/raccoon4)
-- [SAI](https://github.com/Aefyr/SAI)
+This mode uses authorized Android shell access to stream APKs and split APKs
+into package-manager sessions. It does not patch system files, enable debugging,
+or override package-manager policy. Legacy ADB TCP is unencrypted: use a trusted
+connection and disable debugging when no longer needed. Wireless pairing/TLS
+is not implemented. Reboots may require re-enabling network debugging.
+
+## Compatibility and known limitations
+
+- A TV interface does not make every catalog app compatible with a remote or TV.
+- TV-only filtering hides apps without confirmed Play TV metadata, which can omit compatible apps.
+- Google login depends on Google accepting the embedded flow and the device's WebView.
+- Installer support depends on firmware and permissions. Built-in ADB has protocol tests, but live Jio/STB installation is not independently verified by this project.
+- Physical-device focus, accessibility and scroll frame rates still need broader testing.
+- The fork has no self-update feed; install store updates from this repository's releases.
+
+## Build and contribute
+
+Use JDK 21, Android SDK 37 and the checked-in Gradle wrapper:
+
+```sh
+bash ./gradlew :app:assembleTvDebug :app:testTvDebugUnitTest :app:lintTvDebug
+```
+
+A production APK uses `:app:assembleTvRelease` and your own private signing key.
+See [build, provenance and signing instructions](FORK.md),
+[contribution guidelines](CONTRIBUTING.md), and [security reporting](SECURITY.md).
+Source archives exclude secrets and build output. Initialize Git after extracting
+an archive because the upstream build reads commit metadata.
+
+## Credits and licensing
+
+Based on Aurora OSS Aurora Store. Credit remains with Aurora OSS, Rahul Kumar
+Patel, The Calyx Institute, translators, and all other upstream contributors.
+Mindmatrix-07 maintains this TV fork. Development uses AI assistance; maintainers
+remain responsible for review, testing and releases.
+
+Read [LICENSE](LICENSE), [LICENSES](LICENSES), [third-party notices](THIRD_PARTY.md), [fork provenance](FORK.md),
+[TV privacy notes](POLICY-TV.md), [upstream privacy information](POLICY.md), and [upstream disclaimer](DISCLAIMER.md).
+The [historical upstream README](docs/upstream/README.md) is retained for attribution;
+its official downloads and signing fingerprints do not describe this fork.
+Supplied screenshots have a [separate notice](LICENSES/LicenseRef-Documentation-Screenshots.txt)
+covering the captures, without relicensing third-party artwork.

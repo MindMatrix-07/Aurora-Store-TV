@@ -1,0 +1,8 @@
+Documentation screenshots notice
+
+The supplied screen captures may be reproduced with attribution to Mindmatrix-07
+in documentation, reviews, and redistribution of Aurora Store TV. The interface
+source remains licensed under GPL-3.0-or-later. Third-party application names,
+logos, screenshots, and catalog artwork visible within the captures belong to
+their respective owners; no license to those underlying works or trademark
+endorsement is granted by this notice. Do not extract those works for reuse.

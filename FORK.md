@@ -103,8 +103,8 @@ screenshots of this revision are still needed to verify its final appearance.
 This fork is not an official Aurora OSS or Google release. Google, Google Play,
 Aurora OSS, and the upstream Aurora Store maintainers do not sponsor or endorse
 this fork; names and visual references do not imply affiliation or approval.
-The upstream README below the fork notice is retained for project history and
-attribution. Its download links, support channels, and certificate fingerprints
+The upstream README is retained in docs/upstream/README.md for project history and
+attribution; the obsolete phone screenshot gallery is omitted. Its download links, support channels, and certificate fingerprints
 describe upstream, not this fork. **No official upstream release fingerprint
 applies to this fork.**
 
@@ -321,3 +321,26 @@ replacing an illustration whose 200 dp intrinsic size and tint produced a large
 solid circle. ADB setup opens from the Built-in ADB installer row; the redundant
 configuration entry is removed. The setup dialog has scrolling content and
 minimum field heights so short displays do not collapse the port input.
+
+## Public release 1.0.0 (2026-12-08)
+
+Version code 84, stable package `com.aurora.store.tv`. The release build uses a
+new fork-owned private signing identity, never the bundled AOSP test key.
+Earlier `.tv.debug` builds install separately and do not share account data.
+Private signing material stays outside the repository, and signing.properties
+is ignored. Back up the keystore and its credentials securely: losing them
+prevents updates signed with the same identity. Public release assets include
+the APK, exact tracked source archive, LICENSE and checksum/certificate metadata.
+
+Accounts has compact Material3 cards, one anonymous label, aligned account
+actions, and compact wrapping add/refresh controls. Featured suggestions take
+turns across every loaded section, removing the top-row-first six-app cap;
+new sections join as their catalog data loads. Ranking within each section and
+the TV-only policy are retained. Regression tests cover cross-section order,
+deduplication and empty catalogs.
+
+The release presentation uses only user-supplied screenshots 2–4; the Accounts
+capture is excluded. No third-party catalog artwork has been relicensed by
+this fork. Stable describes the release channel, not certification on every
+TV/STB. Physical-device QA, Google login and live Jio ADB installation retain
+the limitations recorded in README.md and the release notes.

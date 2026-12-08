@@ -11,11 +11,13 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -23,6 +25,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +37,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -47,9 +52,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import com.aurora.store.R
+import com.aurora.store.tv.ui.commons.ActionIcon
 import com.aurora.store.tv.ui.commons.Button
 import com.aurora.store.tv.viewmodel.AccountAction
 import com.aurora.store.tv.viewmodel.AccountConfirmation
@@ -119,16 +124,22 @@ fun AccountsScreen(onBack: () -> Unit, onGoogleLogin: () -> Unit) {
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.semantics { heading() }
                 )
-                Button(
-                    onClick = onBack,
-                    enabled = !locked,
-                    modifier = Modifier.focusRequester(backFocus)
-                ) { Text(stringResource(R.string.tv_accounts_back)) }
+                if (!locked) {
+                    ActionIcon(
+                        R.drawable.ic_arrow_back,
+                        stringResource(R.string.tv_accounts_back),
+                        onBack,
+                        Modifier.focusRequester(backFocus)
+                    )
+                }
             }
         }
         item(key = "status") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.tv_accounts_intro))
+                Text(
+                    "Choose the account used to browse and download apps.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
                 if (state.loading || state.busy) {
                     CircularProgressIndicator()
                     Text(stringResource(R.string.tv_accounts_working))
@@ -191,33 +202,39 @@ fun AccountsScreen(onBack: () -> Unit, onGoogleLogin: () -> Unit) {
             )
         }
         item(key = "actions") {
-            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                Button(
-                    enabled = state.canAct && state.accounts.isNotEmpty(),
-                    onClick = { viewModel.refreshSessions(activity) }
-                ) { Text(stringResource(R.string.tv_accounts_refresh)) }
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
                     stringResource(R.string.tv_accounts_add_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.semantics { heading() }
+                    style = MaterialTheme.typography.titleMedium
                 )
-                if (state.accounts.none { it.anonymous }) {
-                    Button(enabled = state.canAct, onClick = viewModel::addAnonymous) {
-                        Text(stringResource(R.string.tv_accounts_add_anonymous))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Button(
+                        enabled = state.canAct && state.accounts.isNotEmpty(),
+                        onClick = { viewModel.refreshSessions(activity) }
+                    ) { Text(stringResource(R.string.tv_accounts_refresh)) }
+                    if (state.accounts.none { it.anonymous }) {
+                        Button(enabled = state.canAct, onClick = viewModel::addAnonymous) {
+                            Text(stringResource(R.string.tv_accounts_add_anonymous))
+                        }
+                    }
+                    Button(enabled = state.canAct, onClick = onGoogleLogin) {
+                        Text(stringResource(R.string.tv_accounts_add_google))
                     }
                 }
-                Button(enabled = state.canAct, onClick = onGoogleLogin) {
-                    Text(stringResource(R.string.tv_accounts_add_google))
-                }
-                Text(
-                    stringResource(
-                        if (state.deviceSupported) {
-                            R.string.tv_accounts_device_hint
-                        } else {
-                            R.string.tv_accounts_device_unsupported
-                        }
+                if (state.deviceSupported) {
+                    Text(
+                        stringResource(
+                            if (state.deviceSupported) {
+                                R.string.tv_accounts_device_hint
+                            } else {
+                                R.string.tv_accounts_device_unsupported
+                            }
+                        )
                     )
-                )
+                }
                 if (state.deviceSupported && state.availableDeviceEmails.isEmpty()) {
                     Text(stringResource(R.string.tv_accounts_no_device_accounts))
                 }
@@ -253,34 +270,34 @@ private fun AccountRow(
     onDefault: () -> Unit,
     onRemove: () -> Unit
 ) {
-    Surface(shape = RoundedCornerShape(12.dp)) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLow
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(accountLabel(account), style = MaterialTheme.typography.titleMedium)
-            if (!account.anonymous && !account.name.isNullOrBlank()) Text(account.email)
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                Text(
-                    stringResource(
-                        if (account.anonymous) {
-                            R.string.tv_accounts_anonymous
-                        } else {
-                            R.string.tv_accounts_google
-                        }
-                    )
-                )
-                if (account.active) {
-                    Surface(shape = RoundedCornerShape(6.dp)) {
-                        Text(
-                            stringResource(R.string.tv_accounts_active),
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                        )
-                    }
+            Icon(painterResource(R.drawable.ic_account), null, Modifier.size(40.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(accountLabel(account), style = MaterialTheme.typography.titleMedium)
+                if (!account.anonymous && !account.name.isNullOrBlank()) {
+                    Text(account.email, style = MaterialTheme.typography.bodySmall)
                 }
+                Text(
+                    if (account.active) {
+                        stringResource(R.string.tv_accounts_active)
+                    } else if (account.anonymous) {
+                        "Anonymous session"
+                    } else {
+                        "Google account"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (!account.active) {
                     Button(enabled = enabled, onClick = onDefault) {
                         Text(stringResource(R.string.tv_accounts_set_default))

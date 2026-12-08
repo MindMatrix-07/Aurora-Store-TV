@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Aurora Store TV fork contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-name: Android TV debug
+name: Android TV checks
 
 on:
   push:
@@ -63,6 +63,13 @@ jobs:
         run: >-
           bash ./gradlew --no-daemon --max-workers=1
           '-Pkotlin.compiler.execution.strategy=in-process' :app:testTvDebugUnitTest
+
+      - name: Verify release build without distribution signing keys
+        if: ${{ !cancelled() && steps.gradle-setup.outcome == 'success' }}
+        run: >-
+          bash ./gradlew --no-daemon --max-workers=1
+          '-Pkotlin.compiler.execution.strategy=in-process'
+          :app:assembleTvRelease :app:lintTvRelease
 
       - name: Upload debug APK and matching source
         if: ${{ !cancelled() }}

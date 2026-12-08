@@ -86,7 +86,7 @@ fun StreamRows(
     val listState = rememberLazyListState()
     val heroVisible by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
     val featured =
-        remember(clusters) { clusters.flatMap { it.apps }.distinctBy { it.packageName }.take(6) }
+        remember(clusters) { featuredSuggestions(clusters.map { it.apps }) { it.packageName } }
     var featuredIndex by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
     var featuredFocused by remember { mutableStateOf(false) }
     var resumed by remember { mutableStateOf(false) }
