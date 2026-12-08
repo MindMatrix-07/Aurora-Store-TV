@@ -56,6 +56,7 @@ internal fun AdbSetupDialog(onDismiss: () -> Unit, onConfigured: () -> Unit) {
     var discovering by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var errorResource by remember { mutableStateOf<Int?>(null) }
     val scope = rememberCoroutineScope()
     val pending = remember { AtomicReference<AdbWire?>(null) }
     DisposableEffect(Unit) { onDispose { pending.getAndSet(null)?.close() } }
@@ -64,6 +65,7 @@ internal fun AdbSetupDialog(onDismiss: () -> Unit, onConfigured: () -> Unit) {
         if (busy || discovering) return
         discovering = true
         error = null
+        errorResource = null
         scope.launch {
             try {
                 detected = AdbEndpointDiscovery.find(context)
@@ -71,11 +73,11 @@ internal fun AdbSetupDialog(onDismiss: () -> Unit, onConfigured: () -> Unit) {
                     host = it.host
                     port = it.port.toString()
                 }
-                if (detected == null) error = context.getString(R.string.adb_detect_none)
+                if (detected == null) errorResource = R.string.adb_detect_none
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                error = context.getString(R.string.adb_detect_none)
+                errorResource = R.string.adb_detect_none
             } finally {
                 discovering = false
             }
@@ -85,6 +87,7 @@ internal fun AdbSetupDialog(onDismiss: () -> Unit, onConfigured: () -> Unit) {
     fun connect(address: String, number: Int) {
         busy = true
         error = null
+        errorResource = null
         scope.launch {
             try {
                 withContext(Dispatchers.IO) {
@@ -104,7 +107,8 @@ internal fun AdbSetupDialog(onDismiss: () -> Unit, onConfigured: () -> Unit) {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                error = failure.message ?: context.getString(R.string.adb_connect_failed)
+                error = failure.message
+                if (error == null) errorResource = R.string.adb_connect_failed
             } finally {
                 pending.getAndSet(null)?.close()
                 busy = false
@@ -153,12 +157,14 @@ internal fun AdbSetupDialog(onDismiss: () -> Unit, onConfigured: () -> Unit) {
                 }
                 if (busy) Text(stringResource(R.string.adb_connecting))
                 error?.let { Text(it) }
+                errorResource?.let { Text(stringResource(it)) }
                 TextButton(enabled = !busy && !discovering, onClick = { discover() }) {
                     Text(stringResource(R.string.adb_detect_retry))
                 }
                 TextButton(enabled = !busy && !discovering, onClick = {
                     manual = !manual
                     error = null
+                    errorResource = null
                 }) {
                     Text(
                         stringResource(
