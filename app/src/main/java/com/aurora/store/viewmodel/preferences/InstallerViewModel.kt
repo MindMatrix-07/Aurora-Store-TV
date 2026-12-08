@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-08.
  * SPDX-FileCopyrightText: 2025 The Calyx Institute
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -142,6 +143,12 @@ class InstallerViewModel @Inject constructor(
                     }
                 }
 
+                Installer.ADB -> {
+                    if (!com.aurora.store.data.installer.AdbInstaller.configured(context)) {
+                        _error.emit(context.getString(R.string.installer_adb_setup))
+                        return@launch
+                    }
+                }
                 Installer.SHIZUKU -> {
                     if (AppInstaller.hasShizukuOrSui(context) && isShizukuAlive) {
                         if (!AppInstaller.hasShizukuPerm(context)) {

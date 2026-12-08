@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-08.
  * SPDX-FileCopyrightText: 2021 Aurora OSS
  * SPDX-FileCopyrightText: 2023 grrfe <grrfe@420blaze.it>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -48,6 +49,7 @@ class AppInstaller @Inject constructor(
     private val serviceInstaller: ServiceInstaller,
     private val amInstaller: AMInstaller,
     private val shizukuInstaller: ShizukuInstaller,
+    private val adbInstaller: AdbInstaller,
     private val microGInstaller: MicroGInstaller
 ) {
 
@@ -72,6 +74,7 @@ class AppInstaller @Inject constructor(
             Installer.SERVICE -> ServiceInstaller.installerInfo
             Installer.AM -> AMInstaller.installerInfo
             Installer.SHIZUKU -> ShizukuInstaller.installerInfo
+            Installer.ADB -> AdbInstaller.installerInfo
             Installer.MICROG -> MicroGInstaller.installerInfo
         }
 
@@ -84,6 +87,7 @@ class AppInstaller @Inject constructor(
             rootAccess: Boolean = hasRootAccess()
         ): List<InstallerInfo> = listOfNotNull(
             SessionInstaller.installerInfo,
+            if (BuildConfig.FLAVOR == "tv") AdbInstaller.installerInfo else null,
             NativeInstaller.installerInfo,
             if (rootAccess) RootInstaller.installerInfo else null,
             if (hasAuroraService(context)) ServiceInstaller.installerInfo else null,
@@ -152,6 +156,7 @@ class AppInstaller @Inject constructor(
                 Installer.SHIZUKU ->
                     isOAndAbove && hasShizukuOrSui(context) && hasShizukuPerm(context)
 
+                Installer.ADB -> AdbInstaller.configured(context)
                 Installer.MICROG -> false
             }
         }
@@ -243,6 +248,7 @@ class AppInstaller @Inject constructor(
         // Shizuku.checkSelfPermission() throws when the binder is not alive (Shizuku
         // disabled/not running), so guard on pingBinder() and swallow any failure to let
         // callers fall back gracefully instead of crashing.
+
         /**
          * Whether we hold the Shizuku permission, asking the platform as well as Shizuku itself:
          * Shizuku's own answer is per-client state settled at attach time, and a server that
@@ -311,6 +317,7 @@ class AppInstaller @Inject constructor(
                 defaultInstaller
             }
 
+            Installer.ADB -> adbInstaller
             Installer.MICROG -> if (hasMicroGCompanion(context)) {
                 microGInstaller
             } else {

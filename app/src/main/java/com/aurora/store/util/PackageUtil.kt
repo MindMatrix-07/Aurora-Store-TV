@@ -277,6 +277,12 @@ object PackageUtil {
     }
 
     fun canRequestPackageInstalls(context: Context): Boolean {
+        if (com.aurora.store.data.installer.AppInstaller.getCurrentInstaller(context) ==
+            com.aurora.store.data.model.Installer.ADB &&
+            com.aurora.store.data.installer.AdbInstaller.configured(context)
+        ) {
+            return true
+        }
         return if (isOAndAbove) {
             context.packageManager.canRequestPackageInstalls()
         } else {

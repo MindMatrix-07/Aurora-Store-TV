@@ -278,3 +278,38 @@ Unknown or unavailable compatibility is hidden, so some compatible apps may
 not appear. This does not remove installed apps or suppress their updates.
 It does not infer compatibility from the app title. Physical-device visual,
 frame-rate, account-photo and compatibility verification remain outstanding.
+
+## Development build 6: built-in ADB TCP installer
+
+Version code 82, `-tv-dev.6`. A small in-process legacy ADB transport uses the
+platform RSA provider and Java sockets; no native executable, new library or
+Shizuku service is required by this mode. Other existing installer modes remain
+available. The transport authenticates with a per-install RSA key stored
+atomically in the app-private no-backup directory. It uses raw exec streams for
+APK bytes, bounded packet/output sizes, connection/read timeouts, protocol
+checksum validation and serialized install sessions. Split APKs and required
+shared-library APK sessions are supported. Cancellation closes the active
+connection and attempts to abandon any uncommitted session.
+
+Configure under Settings → Installation → Installation method → Configure
+built-in ADB. The default is `127.0.0.1:5555`, connecting to the current box.
+Only loopback or an address assigned to the current STB is accepted; this is
+a local installer, not a remote-device manager. Use the actual port exposed by
+the STB. Enable network debugging using the
+firmware's controls or an already authorized administrative setup, then approve
+Aurora's own debugging key. The test must receive shell/root identity before
+saving the endpoint and selecting the installer. No debug server is enabled by
+Aurora, no system APK is modified, and installation policy remains enforced by
+the system package manager. A server restart may require re-enabling debugging.
+
+This implementation supports traditional authorized ADB TCP, not the newer
+wireless pairing/TLS protocol. Legacy TCP is unencrypted; use only a trusted
+connection and disable network debugging when no longer needed. Keys are not
+exported or included in backups. Loss of authorization produces an explicit
+error rather than falling back to an OEM installer that may be blocked.
+
+The Jio InstallStart behavior was reported by the user, not independently
+reproduced here. Shizuku succeeding as shell is evidence that a direct ADB shell
+installer may work on that box, not a guarantee for all STBs. RSA challenge and
+binary-stream protocol tests use a local simulated daemon. Live authorization,
+installation, reboot, cancellation and firmware policy need STB verification.

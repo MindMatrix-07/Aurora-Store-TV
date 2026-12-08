@@ -1,4 +1,5 @@
 /*
+ * Modified for Aurora Store TV on 2026-12-08.
  * SPDX-FileCopyrightText: 2025 The Calyx Institute
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -70,6 +71,13 @@ private fun ScreenContent(
     onInstallerSelected: (installer: Installer) -> Unit = {}
 ) {
     val snackBarHostState = remember { snackBarHostState }
+    var showAdb by remember { mutableStateOf(false) }
+    if (showAdb) {
+        AdbSetupDialog(onDismiss = { showAdb = false }, onConfigured = {
+            showAdb = false
+            onInstallerSelected(Installer.ADB)
+        })
+    }
     var showMicroGPrerequisite by remember { mutableStateOf(false) }
 
     if (showMicroGPrerequisite) {
@@ -98,12 +106,22 @@ private fun ScreenContent(
                 .fillMaxSize()
                 .padding(vertical = dimensionResource(R.dimen.spacing_medium))
         ) {
+            if (com.aurora.store.BuildConfig.FLAVOR == "tv") {
+                item {
+                    com.aurora.store.compose.composable.AuroraListItem(
+                        headline = stringResource(R.string.installer_adb_setup),
+                        onClick = { showAdb = true }
+                    )
+                }
+            }
             items(items = availableInstallers, key = { i -> i.id }) { installerInfo ->
                 InstallerListItem(
                     installerInfo = installerInfo,
                     isSelected = installerInfo.installer == currentInstaller,
                     onClick = {
-                        if (installerInfo.installer == Installer.MICROG) {
+                        if (installerInfo.installer == Installer.ADB) {
+                            showAdb = true
+                        } else if (installerInfo.installer == Installer.MICROG) {
                             showMicroGPrerequisite = true
                         } else {
                             onInstallerSelected(installerInfo.installer)
