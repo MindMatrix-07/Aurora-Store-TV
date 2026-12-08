@@ -768,4 +768,18 @@
     <string name="installer_adb_subtitle">Install through an authorized debugging connection</string>
     <string name="installer_adb_description">No Shizuku required. Network debugging must be enabled and Aurora’s key authorized on this STB. Uses traditional ADB TCP; wireless pairing/TLS is not supported. Installation fails explicitly if the connection is unavailable.</string>
     <string name="installer_adb_setup">Configure built-in ADB</string>
+    <string name="adb_detect_description">Aurora looks for an already-running legacy ADB connection on this device. Connect below and approve Aurora’s key if Android asks. USB debugging alone does not enable network debugging. Wireless pairing/TLS is not supported.</string>
+    <string name="adb_detect_searching">Looking for an ADB connection on this device…</string>
+    <string name="adb_detect_found">Connection found: %1$s:%2$d</string>
+    <string name="adb_detect_none">No supported connection found. Enable legacy network debugging first, then search again. If your firmware uses an unreported address or port, enter it manually. Aurora cannot enable debugging automatically.</string>
+    <string name="adb_connect_device">Connect to this device</string>
+    <string name="adb_detect_retry">Search again</string>
+    <string name="adb_manual">Manual address and port</string>
+    <string name="adb_use_detected">Use detected connection</string>
+    <string name="adb_host">Device address</string>
+    <string name="adb_port">ADB TCP port</string>
+    <string name="adb_connecting">Connecting… Approve Aurora’s authorization prompt on the device if shown.</string>
+    <string name="adb_connect_failed">ADB connection failed</string>
+    <string name="adb_test_select">Test connection and select</string>
+    <string name="adb_connection_privacy">Use a trusted debugging connection. Aurora keeps its own key privately and outside backups. Disable network debugging when it is no longer needed.</string>
 </resources>

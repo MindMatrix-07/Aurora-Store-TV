@@ -110,12 +110,32 @@ internal class AdbWire(private val socket: Socket = Socket()) : Closeable {
         check(body.sumOf { it.toInt() and 255 } == checksum) { "ADB checksum mismatch" }
         return Packet(type, a, b, body)
     }
-    fun connect(host: String, port: Int, key: KeyPair) {
+    private fun openSocket(host: String, port: Int, timeout: Int) {
         require(host.isNotBlank() && port in 1..65535)
         val address = java.net.InetAddress.getAllByName(host).firstOrNull {
             it.isLoopbackAddress || java.net.NetworkInterface.getByInetAddress(it) != null
         } ?: throw IOException("Use a loopback address or this STB's own network address")
-        socket.connect(InetSocketAddress(address, port), 8000)
+        socket.connect(InetSocketAddress(address, port), timeout)
+    }
+
+    /** Identify an existing legacy endpoint without offering a key or requesting authorization. */
+    fun probe(host: String, port: Int): Boolean = try {
+        openSocket(host, port, 600)
+        socket.soTimeout = 800
+        send(CNXN, 0x01000000, 4096, "host::features=\u0000".toByteArray())
+        val packet = receive()
+        packet.command == CNXN ||
+            (packet.command == AUTH && packet.arg0 == 1 && packet.body.size == 20)
+    } catch (_: IOException) {
+        false
+    } catch (_: IllegalArgumentException) {
+        false
+    } catch (_: IllegalStateException) {
+        false
+    }
+
+    fun connect(host: String, port: Int, key: KeyPair) {
+        openSocket(host, port, 8000)
         socket.soTimeout = 30000
         socket.tcpNoDelay = true
         send(CNXN, 0x01000000, 4096, "host::features=\u0000".toByteArray())

@@ -82,7 +82,7 @@ Existing stable installations can update with the same signing identity while re
 | **Root** | Root access granted to Aurora. |
 | **Other upstream methods** | Availability depends on installed services, device-owner status and firmware. The installer picker shows applicable options; legacy methods retain their upstream limitations. |
 
-**Built-in ADB setup:** Settings → Installation → Installation method → Built-in ADB (TCP). Enable network debugging using the device’s own controls, enter its address/port, authorize Aurora’s key, then select **Test connection and select**. The default address is `127.0.0.1`; the connection must target this device.
+**Built-in ADB setup:** Settings → Installation → Installation method → Built-in ADB (TCP). Aurora automatically looks for an existing legacy connection on this device. Select **Connect to this device** and approve Aurora’s key if prompted. **Search again** retries detection; **Manual address and port** handles custom setups. Detection does not enable debugging or support wireless pairing/TLS.
 
 USB debugging alone does not enable TCP access. Follow the [step-by-step setup guide](docs/SETUP.md#option-2-enable-legacy-tcp-debugging-from-an-authorized-computer) if your device requires a computer to enable it.
 

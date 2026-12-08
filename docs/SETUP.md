@@ -83,11 +83,13 @@ Some firmware rejects TCP mode, restricts its listening address or resets it aft
 ### Configure Aurora
 
 1. Open **Settings → Installation → Installation method → Built-in ADB (TCP)**.
-2. Enter `127.0.0.1` as the address if the device's ADB listener accepts loopback connections. If the firmware binds only to the device's own network address, enter that address instead. **Do not enter the computer's address or another device's address.**
-3. Enter the actual TCP port configured above, such as `5555`.
-4. Select **Test connection and select**.
-5. Approve Aurora's authorization prompt on the TV/STB if shown, then retry the connection check if necessary. The computer's authorization and Aurora's authorization use different keys; authorizing the computer does not automatically authorize Aurora.
-6. After the connection/access check succeeds, use Built-in ADB for installations.
+2. Aurora automatically looks for an already-running legacy ADB listener on this device and displays a detected address and port.
+3. Select **Connect to this device**. Approve Aurora’s authorization prompt if shown. The computer’s authorization and Aurora’s authorization use different keys.
+4. A successful shell-access check saves the connection and selects the installer.
+5. If no endpoint is detected, enable legacy network debugging and choose **Search again**. Aurora cannot enable debugging automatically.
+6. For custom setups, select **Manual address and port**, enter the device’s own address and configured legacy TCP port, then select **Test connection and select**. Do not enter the computer’s address or another device’s address.
+
+Detection checks loopback and this device’s local interface addresses using the saved port, readable legacy ADB port properties and the default port 5555. It does not scan other devices or every possible port. Unreported custom ports may require manual entry. Discovery itself does not offer a key or request authorization; authorization is attempted after you choose Connect.
 
 Keep the debugging connection on a trusted network and disable it when no longer needed. Legacy TCP is unencrypted. Aurora stores its ADB identity in app-private, non-backup storage; clearing its data or reinstalling after uninstalling can require fresh authorization.
 

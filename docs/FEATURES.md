@@ -73,7 +73,7 @@ This guide describes the implemented TV interface and the upstream capabilities 
 | Root | Installation through granted root access. |
 | Other upstream integrations | The installer model also includes native/legacy, service, App Manager and microG methods. The picker conditions availability on the required environment. |
 
-Built-in ADB includes a host/port setup dialog, connection/access check, app-private RSA identity retained across launches, serialized installation work, cancellation/abandon handling and bounded packet/output validation. It handles delayed close packets belonging to completed streams so later installation commands are not mistaken for rejected services. It does not silently fall back to the system installer.
+Built-in ADB automatically detects existing local legacy endpoints, offers a Connect to this device action, and retains manual host/port setup and a connection/access check, app-private RSA identity retained across launches, serialized installation work, cancellation/abandon handling and bounded packet/output validation. It handles delayed close packets belonging to completed streams so later installation commands are not mistaken for rejected services. It does not silently fall back to the system installer.
 
 Traditional authorized TCP is supported. Pairing-code/TLS wireless debugging, automatic debugging enablement and installation-policy overrides are not supported. A running ADB endpoint and valid authorization are still required.
 
