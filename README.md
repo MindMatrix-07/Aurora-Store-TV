@@ -10,7 +10,7 @@
   <a href="https://github.com/MindMatrix-07/Aurora-Store-TV/releases">Release notes</a> ·
   <a href="https://github.com/MindMatrix-07/Aurora-Store-TV/issues">Report an issue</a>
 </p>
-<p align="center"><strong>Android 6.0+</strong> &nbsp; · &nbsp; <strong>Remote + touch</strong> &nbsp; · &nbsp; <strong>GPL-3.0-or-later</strong></p>
+<p align="center"><strong>Android 6.0+</strong> &nbsp; · &nbsp; <strong>GPL-3.0-or-later</strong></p>
 
 ---
 

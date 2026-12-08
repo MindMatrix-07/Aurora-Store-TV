@@ -5,7 +5,15 @@ name: Android TV checks
 
 on:
   push:
+    paths-ignore:
+      - '*.md'
+      - '*.md.license'
+      - 'docs/**'
   pull_request:
+    paths-ignore:
+      - '*.md'
+      - '*.md.license'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:
