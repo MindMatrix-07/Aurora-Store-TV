@@ -17,7 +17,7 @@ import kotlinx.coroutines.sync.withLock
 
 object TvAppPolicy {
     const val KEY = "TV_APPS_ONLY"
-    private val tvPackages = ConcurrentHashMap.newKeySet<String>()
+    private val tvPackages = java.util.Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     private val catalogLock = Mutex()
     private var refreshAfter = 0L
 
