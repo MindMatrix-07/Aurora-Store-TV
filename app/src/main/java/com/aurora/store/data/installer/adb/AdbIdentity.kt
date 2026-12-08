@@ -18,11 +18,16 @@ internal object AdbIdentity {
         if (secret.isFile) {
             val factory = KeyFactory.getInstance("RSA")
             val privateKey = factory.generatePrivate(PKCS8EncodedKeySpec(secret.readBytes()))
-                as java.security.interfaces.RSAPrivateCrtKey
+            // Conscrypt's OpenSSLRSAPrivateKey does not implement RSAPrivateCrtKey.
+            // Ask its provider for the CRT spec instead, preserving the existing ADB identity.
+            val spec = factory.getKeySpec(
+                privateKey,
+                java.security.spec.RSAPrivateCrtKeySpec::class.java
+            )
             val publicKey = factory.generatePublic(
                 java.security.spec.RSAPublicKeySpec(
-                    privateKey.modulus,
-                    privateKey.publicExponent
+                    spec.modulus,
+                    spec.publicExponent
                 )
             )
             return KeyPair(publicKey, privateKey)

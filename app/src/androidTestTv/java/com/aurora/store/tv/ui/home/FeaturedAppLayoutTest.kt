@@ -34,7 +34,14 @@ class FeaturedAppLayoutTest {
             CompositionLocalProvider(LocalDensity provides Density(base.density, scale.value)) {
                 Theme {
                     Box(Modifier.width(960.dp)) {
-                        FeaturedApp(App(displayName = title.value, developerName = "Publisher"), {})
+                        FeaturedApp(
+                            App(
+                                packageName = "test.featured.app",
+                                displayName = title.value,
+                                developerName = "Publisher"
+                            ),
+                            {}
+                        )
                     }
                 }
             }

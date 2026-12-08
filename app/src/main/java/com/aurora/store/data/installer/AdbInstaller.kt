@@ -100,7 +100,13 @@ class AdbInstaller @Inject constructor(
                         postError(
                             download.packageName,
                             error.message ?: "ADB install failed",
-                            "Check network debugging and Aurora's ADB authorization. No system installer fallback was used."
+                            if (error is java.security.GeneralSecurityException ||
+                                error is ClassCastException
+                            ) {
+                                "Aurora could not load or use its local ADB key. This is not a network authorization failure. No system installer fallback was used."
+                            } else {
+                                "Check network debugging and Aurora's ADB authorization. No system installer fallback was used."
+                            }
                         )
                     } finally {
                         active = null
