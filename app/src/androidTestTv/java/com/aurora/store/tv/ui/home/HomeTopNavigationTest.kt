@@ -19,6 +19,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -102,6 +103,8 @@ class HomeTopNavigationTest {
             .performKeyInput { pressKey(Key.DirectionRight) }
         tab(HomeSection.UPDATES).assertIsDisplayed().assertIsFocused()
             .performKeyInput { pressKey(Key.DirectionRight) }
+        composeRule.onNodeWithContentDescription(context.getString(R.string.tv_settings_accounts))
+            .assertIsFocused().performKeyInput { pressKey(Key.DirectionRight) }
         settings().assertIsDisplayed().assertIsFocused()
         assertSelected(HomeSection.APPS)
         assertCallbacks()
@@ -114,6 +117,8 @@ class HomeTopNavigationTest {
         assertSelected(HomeSection.APPS)
         assertCallbacks(settingsCount = 1)
         settings().assertIsFocused().performKeyInput { pressKey(Key.DirectionLeft) }
+        composeRule.onNodeWithContentDescription(context.getString(R.string.tv_settings_accounts))
+            .assertIsFocused().performKeyInput { pressKey(Key.DirectionLeft) }
         tab(HomeSection.UPDATES).assertIsFocused()
         assertCallbacks(settingsCount = 1)
     }
@@ -146,7 +151,8 @@ class HomeTopNavigationTest {
     private fun tab(section: HomeSection) =
         composeRule.onNodeWithText(context.getString(section.title))
 
-    private fun settings() = composeRule.onNodeWithText(context.getString(R.string.title_settings))
+    private fun settings() =
+        composeRule.onNodeWithContentDescription(context.getString(R.string.title_settings))
 
     private fun assertSelected(selected: HomeSection) {
         HomeSection.entries.forEach { section ->

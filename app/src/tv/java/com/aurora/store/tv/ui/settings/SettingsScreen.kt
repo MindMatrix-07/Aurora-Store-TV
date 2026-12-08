@@ -7,10 +7,12 @@
 package com.aurora.store.tv.ui.settings
 
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.aurora.store.R
 import com.aurora.store.compose.composable.tvFocusOutline
@@ -28,18 +30,21 @@ fun SettingsScreen(
         item {
             ListItem(
                 modifier = Modifier.tvFocusOutline().clickable(onClick = onDownloads),
+                leadingContent = { Icon(painterResource(R.drawable.ic_download_manager), null) },
                 headlineContent = { Text(stringResource(R.string.action_filter_downloads)) }
             )
         }
         item {
             ListItem(
                 modifier = Modifier.tvFocusOutline().clickable(onClick = onAccounts),
+                leadingContent = { Icon(painterResource(R.drawable.ic_account), null) },
                 headlineContent = { Text(stringResource(R.string.tv_settings_accounts)) }
             )
         }
         item {
             ListItem(
                 modifier = Modifier.tvFocusOutline().clickable(onClick = onAbout),
+                leadingContent = { Icon(painterResource(R.drawable.ic_about), null) },
                 headlineContent = { Text(stringResource(R.string.tv_settings_about)) }
             )
         }

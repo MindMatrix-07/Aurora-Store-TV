@@ -4,7 +4,9 @@
 
 An experimental Android TV adaptation of [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore), with remote navigation, a dark store layout, app browsing, search, details, downloads, updates, and TV onboarding.
 
-**Development build 4** replaces the home wordmark with the original Aurora Store logo and tidies app details: a single title, aligned icon/details/install action, compact metadata with missing fields omitted, and smaller screenshot thumbnails.
+**Development build 5** adds a profile avatar and gear button, icons in Settings and details navigation, scrolling details controls, a compact ratings row, and a rotating featured area with fades. The rotation pauses while focused, off-screen or backgrounded. Security includes an opt-in TV-only catalog filter: unconfirmed compatibility is hidden. About credits Mindmatrix-07 and links this fork. Device testing is still required for scroll frame rates, focus and compatibility coverage.
+
+Development build 4 replaces the home wordmark with the original Aurora Store logo and tidies app details: a single title, aligned icon/details/install action, compact metadata with missing fields omitted, and smaller screenshot thumbnails.
 
 Development build 3 restores the original Aurora settings categories, including installer selection (Shizuku/Sui, root and companion installers when available), languages, appearance, notifications, network, updates/source filters, and security. Accounts, About, and the new TV Downloads page are accessible from Settings. Appearance and default-tab preferences now apply to TV; disabling For You shows the public top chart.
 

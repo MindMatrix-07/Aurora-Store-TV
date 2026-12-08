@@ -77,8 +77,11 @@ fun SearchSection(
     val keyboard = LocalSoftwareKeyboardController.current
 
     // Saved UI state can outlive a ViewModel after process death. Rebuild that query's pager.
-    LaunchedEffect(viewModel) {
-        if (searched && query.isNotBlank() && viewModel.lastQuery != query) {
+    LaunchedEffect(
+        viewModel,
+        com.aurora.store.util.TvAppPolicy.enabled(androidx.compose.ui.platform.LocalContext.current)
+    ) {
+        if (searched && query.isNotBlank()) {
             viewModel.search(query)
         }
     }

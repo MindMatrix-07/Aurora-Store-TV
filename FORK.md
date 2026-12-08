@@ -262,3 +262,19 @@ Release signing and a distinct package name do not replace these source and
 notice obligations. This documentation does not certify license compliance,
 trademark clearance, or permission to redistribute Google Play content or
 third-party apps; their separate terms are not granted by this fork's GPL.
+
+## Development build 5 (2026-12-08)
+
+Version code 81. Adds profile/gear navigation, consistent settings icons, fork
+maintainer credit and repository link, scrolling icon controls on details,
+rounded rating summaries and a featured carousel (7-second interval, 600-ms
+fade). Featured rendering uses an offscreen clipped layer to avoid image/scrim
+corner seams. Rotation pauses when focused, off-screen or backgrounded.
+
+Security → Show Android TV apps only is opt-in. Catalog browsing, featured
+suggestions, public charts and search require a Play device-surface entry for
+TV; missing metadata is resolved through cached, bounded detail lookups.
+Unknown or unavailable compatibility is hidden, so some compatible apps may
+not appear. This does not remove installed apps or suppress their updates.
+It does not infer compatibility from the app title. Physical-device visual,
+frame-rate, account-photo and compatibility verification remain outstanding.

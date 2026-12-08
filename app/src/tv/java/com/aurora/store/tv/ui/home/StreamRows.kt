@@ -7,6 +7,8 @@
 
 package com.aurora.store.tv.ui.home
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -21,10 +23,16 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,10 +42,13 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
@@ -48,6 +59,7 @@ import com.aurora.store.R
 import com.aurora.store.tv.ui.commons.AppCard
 import com.aurora.store.tv.ui.commons.Button
 import kotlinx.coroutines.android.awaitFrame
+import kotlinx.coroutines.delay
 
 @Composable
 fun StreamRows(
@@ -59,27 +71,65 @@ fun StreamRows(
     restoreFocusKey: String? = null,
     onFocusKeyChanged: (String) -> Unit = {}
 ) {
-    val clusters = streamBundle?.clusters.orEmpty().distinctBy { it.id }
-        .filter { it.title.isNotBlank() && it.apps.isNotEmpty() }
+    val rawApps =
+        remember(streamBundle) {
+            streamBundle?.clusters.orEmpty().flatMap { it.apps }.distinctBy { it.packageName }
+        }
+    val allowed = com.aurora.store.tv.ui.commons.tvCatalogApps(rawApps)
+    val packages = remember(allowed) { allowed.map { it.packageName }.toSet() }
+    val clusters =
+        remember(streamBundle, packages) {
+            streamBundle?.clusters.orEmpty().distinctBy { it.id }
+                .map { it.copy(apps = it.apps.filter { app -> app.packageName in packages }) }
+                .filter { it.title.isNotBlank() && it.apps.isNotEmpty() }
+        }
+    val listState = rememberLazyListState()
+    val heroVisible by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
+    val featured =
+        remember(clusters) { clusters.flatMap { it.apps }.distinctBy { it.packageName }.take(6) }
+    var featuredIndex by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
+    var featuredFocused by remember { mutableStateOf(false) }
+    var resumed by remember { mutableStateOf(false) }
+    LifecycleResumeEffect(Unit) {
+        resumed = true
+        onPauseOrDispose { resumed = false }
+    }
+    LaunchedEffect(featured, featuredFocused, resumed, heroVisible) {
+        if (!featuredFocused && resumed && heroVisible && featured.size > 1) {
+            while (true) {
+                delay(7000)
+                featuredIndex = (featuredIndex + 1) % featured.size
+            }
+        }
+    }
     if (clusters.isEmpty()) {
         TvStatus(stringResource(R.string.no_apps_available))
         return
     }
     LazyColumn(
+        state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
         item(key = "featured") {
-            FeaturedApp(
-                app = clusters.first().apps.first(),
-                onClick = { onAppClick(clusters.first().apps.first()) },
-                actionModifier = Modifier.restoreAppFocus(
-                    "featured",
-                    restoreFocusKey,
-                    onFocusKeyChanged
+            Crossfade(
+                featuredIndex % featured.size,
+                animationSpec = tween(600),
+                label = "featured"
+            ) { index ->
+                FeaturedApp(
+                    app = featured.getOrNull(index) ?: return@Crossfade,
+                    onClick = { featured.getOrNull(index)?.let(onAppClick) },
+                    actionModifier = Modifier.onFocusChanged {
+                        featuredFocused = it.hasFocus
+                    }.restoreAppFocus(
+                        "featured",
+                        restoreFocusKey,
+                        onFocusKeyChanged
+                    )
                 )
-            )
+            }
         }
         items(items = clusters, key = { "cluster_${it.id}" }) { cluster ->
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -133,7 +183,11 @@ fun StreamRows(
 private fun FeaturedApp(app: App, onClick: () -> Unit, actionModifier: Modifier = Modifier) {
     Box(
         modifier = Modifier.padding(horizontal = 48.dp).fillMaxWidth().height(236.dp)
-            .clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+            .graphicsLayer {
+                shape = RoundedCornerShape(16.dp)
+                clip = true
+                compositingStrategy = CompositingStrategy.Offscreen
+            }.background(MaterialTheme.colorScheme.surfaceVariant)
     ) {
         AsyncImage(
             model = app.coverArtwork.url.ifBlank { app.iconArtwork.url },

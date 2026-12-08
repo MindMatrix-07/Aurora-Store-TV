@@ -47,6 +47,7 @@ import kotlinx.coroutines.launch
 class SearchViewModel @Inject constructor(
     val authProvider: AuthProvider,
     private val webPlayClient: WebPlayClient,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     private val playClient: PlayClient
 ) : ViewModel() {
 
@@ -62,6 +63,9 @@ class SearchViewModel @Inject constructor(
     val apps = combine(searchFilter, _apps) { filter, pagingData ->
         pagingData.filter { app ->
             when {
+                com.aurora.store.BuildConfig.FLAVOR == "tv" &&
+                    com.aurora.store.util.TvAppPolicy.enabled(context) &&
+                    !com.aurora.store.util.TvAppPolicy.accepts(app, playClient) -> false
                 filter.noAds && app.containsAds -> false
                 filter.isFree && !app.isFree -> false
                 filter.noGMS && app.requiresGMS() -> false

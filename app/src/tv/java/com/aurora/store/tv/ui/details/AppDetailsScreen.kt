@@ -60,6 +60,7 @@ import com.aurora.store.data.model.AppState
 import com.aurora.store.data.model.DownloadStatus
 import com.aurora.store.data.model.StorageRequirement
 import com.aurora.store.data.model.resolveTrackers
+import com.aurora.store.tv.ui.commons.ActionIcon
 import com.aurora.store.tv.ui.commons.Button
 import com.aurora.store.tv.ui.commons.StoreLogo
 import com.aurora.store.tv.ui.downloads.DownloadProgress
@@ -175,23 +176,11 @@ fun AppDetailsScreen(
     val listState = rememberLazyListState()
     var headerFocused by remember { mutableStateOf(false) }
     LaunchedEffect(headerFocused) {
-        if (headerFocused) listState.animateScrollToItem(0)
+        if (headerFocused) listState.scrollToItem(0)
     }
     Column(
         Modifier.fillMaxSize().padding(horizontal = dimensionResource(R.dimen.tv_content_padding))
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(
-                vertical = dimensionResource(R.dimen.spacing_small)
-            ),
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_medium)),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Button(onClick = onBack) { Text(stringResource(R.string.action_back)) }
-            StoreLogo()
-            Spacer(Modifier.weight(1f))
-            Button(onClick = onDownloads) { Text(stringResource(R.string.action_filter_downloads)) }
-        }
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f),
@@ -200,6 +189,30 @@ fun AppDetailsScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_large))
         ) {
+            item(key = "navigation") {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(
+                        vertical = dimensionResource(R.dimen.spacing_small)
+                    ),
+                    horizontalArrangement = Arrangement.spacedBy(
+                        dimensionResource(R.dimen.spacing_medium)
+                    ),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    ActionIcon(
+                        R.drawable.ic_arrow_back,
+                        stringResource(R.string.action_back),
+                        onBack
+                    )
+                    StoreLogo()
+                    Spacer(Modifier.weight(1f))
+                    ActionIcon(
+                        R.drawable.ic_download_manager,
+                        stringResource(R.string.action_filter_downloads),
+                        onDownloads
+                    )
+                }
+            }
             item(key = "app-header") {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
@@ -338,17 +351,21 @@ fun AppDetailsScreen(
             }
 
             item {
-                Column(
-                    Modifier.padding(horizontal = 16.dp)
-                ) {
-                    Button(onClick = { showReviews = !showReviews }) {
-                        Text(stringResource(R.string.details_ratings))
-                    }
-                    if (loadedApp.rating.average > 0) {
-                        Text(
-                            "${loadedApp.rating.average} / 5  •  ${loadedApp.rating.abbreviatedLabel}"
-                        )
-                    }
+                Column {
+                    SectionHeader(
+                        title = stringResource(R.string.details_ratings),
+                        subtitle = if (loadedApp.rating.average > 0) {
+                            String.format(
+                                java.util.Locale.getDefault(),
+                                "%.1f / 5",
+                                loadedApp.rating.average
+                            ) +
+                                "  •  " + loadedApp.rating.abbreviatedLabel
+                        } else {
+                            null
+                        },
+                        onClick = { showReviews = !showReviews }
+                    )
                     if (showReviews) {
                         featuredReviews.forEach { review ->
                             Text(

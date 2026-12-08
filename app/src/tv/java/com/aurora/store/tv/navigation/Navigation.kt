@@ -178,6 +178,7 @@ fun Navigation(startDestination: Screen, initialPackageName: String? = null) {
             entry<Screen.Home> {
                 HomeScreen(
                     onSettings = { navigateTo(Screen.Settings) },
+                    onAccounts = { navigateTo(Screen.Accounts) },
                     onAppClick = { pkg ->
                         val destination = Screen.AppDetails(pkg)
                         if (backStack.lastOrNull() != destination) backStack.add(destination)

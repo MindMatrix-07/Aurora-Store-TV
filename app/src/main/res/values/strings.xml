@@ -761,4 +761,6 @@
     <!-- Network Dialog -->
     <string name="action_check">"Check"</string>
     <string name="tv_language_move_up">Move up</string>
+    <string name="tv_only_title">Show Android TV apps only</string>
+    <string name="tv_only_summary">Show apps with TV support reported by Play. Apps without confirmed TV compatibility are hidden.</string>
 </resources>

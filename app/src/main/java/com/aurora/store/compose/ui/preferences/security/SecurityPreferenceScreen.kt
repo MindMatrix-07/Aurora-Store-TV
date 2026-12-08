@@ -43,6 +43,7 @@ fun SecurityPreferenceScreen() {
 @Composable
 private fun ScreenContent() {
     val context = LocalContext.current
+    var tvOnly by remember { mutableStateOf(com.aurora.store.util.TvAppPolicy.enabled(context)) }
     var appLockEnabled by remember {
         mutableStateOf(Preferences.getBoolean(context, PREFERENCE_APP_LOCK_ENABLED, false))
     }
@@ -75,6 +76,20 @@ private fun ScreenContent() {
                 .padding(paddingValues)
                 .fillMaxSize()
         ) {
+            if (com.aurora.store.BuildConfig.FLAVOR == "tv") {
+                item {
+                    fun change(value: Boolean) {
+                        tvOnly = value
+                        context.save(com.aurora.store.util.TvAppPolicy.KEY, value)
+                    }
+                    ListItem(
+                        modifier = Modifier.tvFocusOutline().clickable { change(!tvOnly) },
+                        headlineContent = { Text(stringResource(R.string.tv_only_title)) },
+                        supportingContent = { Text(stringResource(R.string.tv_only_summary)) },
+                        trailingContent = { Switch(checked = tvOnly, onCheckedChange = ::change) }
+                    )
+                }
+            }
             item {
                 ListItem(
                     modifier = Modifier.tvFocusOutline().clickable { setAppLock(!appLockEnabled) },

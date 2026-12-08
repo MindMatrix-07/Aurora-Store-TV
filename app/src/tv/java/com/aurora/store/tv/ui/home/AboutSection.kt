@@ -39,6 +39,14 @@ internal fun AboutSection(onBack: () -> Unit = {}) {
         item { Text("${BuildConfig.VERSION_NAME} · ${BuildConfig.APPLICATION_ID}") }
         item { Text(stringResource(R.string.tv_fork_notice)) }
         item { Text(stringResource(R.string.about_aurora_store_summary)) }
+        item { Text("TV fork maintainer and developer: Mindmatrix-07") }
+        item {
+            Button(onClick = {
+                context.browse("https://github.com/MindMatrix-07/Aurora-Store-TV")
+            }) {
+                Text("GitHub · Aurora Store TV")
+            }
+        }
         item { Text(stringResource(R.string.tv_license_notice)) }
         item {
             Button(onClick = { context.browse("https://www.gnu.org/licenses/gpl-3.0.html") }) {

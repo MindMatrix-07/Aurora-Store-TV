@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
@@ -31,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -40,12 +43,16 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import coil3.compose.AsyncImage
 import com.aurora.gplayapi.model.ContentType
 import com.aurora.store.HomeStash
 import com.aurora.store.R
+import com.aurora.store.compose.composable.tvFocusOutline
 import com.aurora.store.data.model.ViewState
+import com.aurora.store.tv.ui.commons.ActionIcon
 import com.aurora.store.tv.ui.commons.Button
 import com.aurora.store.tv.ui.commons.StoreLogo
 import com.aurora.store.util.Preferences
@@ -59,7 +66,13 @@ internal enum class HomeSection(@StringRes val title: Int) {
 }
 
 @Composable
-fun HomeScreen(onAppClick: (String) -> Unit, onSettings: () -> Unit = {}) {
+fun HomeScreen(
+    onAppClick: (String) -> Unit,
+    onSettings: () -> Unit = {},
+    onAccounts: () -> Unit = {}
+) {
+    val profile: com.aurora.store.tv.viewmodel.ProfileViewModel = hiltViewModel()
+    val account by profile.account.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val defaultSection = remember {
         when (Preferences.getInteger(context, Preferences.PREFERENCE_DEFAULT_SELECTED_TAB)) {
@@ -119,6 +132,8 @@ fun HomeScreen(onAppClick: (String) -> Unit, onSettings: () -> Unit = {}) {
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         HomeTopNavigation(
             section = section,
+            account = account,
+            onAccounts = onAccounts,
             tabFocus = tabFocus,
             settingsFocus = settingsFocus,
             onHeaderFocus = {
@@ -197,7 +212,9 @@ internal fun HomeTopNavigation(
     settingsFocus: FocusRequester,
     onHeaderFocus: (String) -> Unit,
     onSection: (HomeSection) -> Unit,
-    onSettings: () -> Unit
+    onSettings: () -> Unit,
+    account: com.aurora.store.data.room.account.Account? = null,
+    onAccounts: () -> Unit = {}
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 48.dp, vertical = 20.dp)
@@ -228,11 +245,35 @@ internal fun HomeTopNavigation(
                 )
             ) { Text(stringResource(item.title)) }
         }
-        Button(
-            onClick = onSettings,
-            modifier = Modifier.focusRequester(settingsFocus)
+        androidx.compose.material3.IconButton(
+            onClick = onAccounts,
+            modifier = Modifier.tvFocusOutline()
+        ) {
+            val photo = account?.profilePicUrl
+            val label = account?.takeUnless { it.isAnonymous }?.let { it.displayName ?: it.email }
+                ?: stringResource(R.string.tv_settings_accounts)
+            if (!photo.isNullOrBlank()) {
+                AsyncImage(
+                    photo,
+                    contentDescription = label,
+                    modifier = Modifier.size(36.dp).clip(CircleShape)
+                )
+            } else if (account != null && account?.isAnonymous == false) {
+                Text(label.take(1).uppercase())
+            } else {
+                androidx.compose.material3.Icon(
+                    androidx.compose.ui.res.painterResource(R.drawable.ic_account),
+                    label
+                )
+            }
+        }
+        ActionIcon(
+            R.drawable.ic_menu_settings,
+            stringResource(R.string.title_settings),
+            onSettings,
+            Modifier.focusRequester(settingsFocus)
                 .onFocusChanged { if (it.isFocused) onHeaderFocus("settings") }
-        ) { Text(stringResource(R.string.title_settings)) }
+        )
     }
 }
 

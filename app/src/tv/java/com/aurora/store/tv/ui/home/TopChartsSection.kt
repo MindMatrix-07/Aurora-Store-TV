@@ -43,7 +43,9 @@ internal fun TopChartsSection(category: ContentType, onAppClick: (String) -> Uni
         Text(stringResource(R.string.tab_top_charts), Modifier.padding(vertical = 12.dp))
         when (val current = state) {
             is ViewState.Success<*> -> {
-                val apps = (current.data as? StreamCluster)?.apps.orEmpty().distinctBy {
+                val apps = com.aurora.store.tv.ui.commons.tvCatalogApps(
+                    (current.data as? StreamCluster)?.apps.orEmpty()
+                ).distinctBy {
                     it.packageName
                 }
                 LazyVerticalGrid(
