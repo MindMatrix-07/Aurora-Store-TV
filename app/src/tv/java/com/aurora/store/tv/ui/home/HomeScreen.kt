@@ -71,6 +71,19 @@ fun HomeScreen(
     onSettings: () -> Unit = {},
     onAccounts: () -> Unit = {}
 ) {
+    val tvOnly = com.aurora.store.tv.ui.commons.rememberTvOnly()
+    androidx.compose.runtime.key(tvOnly) {
+        HomeContent(onAppClick, onSettings, onAccounts, tvOnly)
+    }
+}
+
+@Composable
+private fun HomeContent(
+    onAppClick: (String) -> Unit,
+    onSettings: () -> Unit,
+    onAccounts: () -> Unit,
+    tvOnly: Boolean
+) {
     val profile: com.aurora.store.tv.viewmodel.ProfileViewModel = hiltViewModel()
     val account by profile.account.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -83,11 +96,10 @@ fun HomeScreen(
     }
     var section by rememberSaveable { mutableStateOf(defaultSection) }
     val forYouEnabled = Preferences.getBoolean(context, Preferences.PREFERENCE_FOR_YOU, true)
-    val tvOnly = com.aurora.store.util.TvAppPolicy.enabled(context)
     val sectionState = rememberSaveableStateHolder()
     var lastAppFocus by rememberSaveable { mutableStateOf<String?>(null) }
-    val appsViewModel: StreamViewModel = hiltViewModel(key = "tv_stream_apps")
-    val gamesViewModel: StreamViewModel = hiltViewModel(key = "tv_stream_games")
+    val appsViewModel: StreamViewModel = hiltViewModel(key = "tv_stream_apps_$tvOnly")
+    val gamesViewModel: StreamViewModel = hiltViewModel(key = "tv_stream_games_$tvOnly")
     val appsState by appsViewModel.liveData.observeAsState()
     val gamesState by gamesViewModel.liveData.observeAsState()
     val tabFocus = remember { HomeSection.entries.associateWith { FocusRequester() } }
@@ -151,9 +163,12 @@ fun HomeScreen(
                     if (it.hasFocus) restoreContent = true
                 }.focusGroup()
         ) {
-            sectionState.SaveableStateProvider(section.name) {
+            sectionState.SaveableStateProvider("${section.name}_$tvOnly") {
                 when (section) {
-                    HomeSection.SEARCH -> SearchSection(onAppClick = onAppClick)
+                    HomeSection.SEARCH -> SearchSection(
+                        onAppClick = onAppClick,
+                        viewModel = hiltViewModel(key = "tv_search_$tvOnly")
+                    )
                     HomeSection.UPDATES -> UpdatesSection(onAppClick = onAppClick)
                     HomeSection.APPS, HomeSection.GAMES -> {
                         val category = if (section ==

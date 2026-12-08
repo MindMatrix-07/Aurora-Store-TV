@@ -169,6 +169,7 @@
     <string name="download_eta_sec">%1$ds left</string>
     <string name="download_failed">"Download failed"</string>
     <string name="download_version_unavailable">Version %1$d isn\'t available for this device</string>
+    <string name="download_no_compatible_version">Google Play did not provide a compatible APK version for this device profile. Check the app variant, device spoofing settings, and account availability. A TV catalog listing does not guarantee download availability.</string>
     <string name="download_failed_storage">Not enough storage space to download this app</string>
     <string name="download_signing_key_rotated">Sign in with a Google account to update this app: its signing key has changed, and anonymous downloads can\'t handle that</string>
     <string name="download_force_clear_all">"Force clear all"</string>
@@ -762,7 +763,7 @@
     <string name="action_check">"Check"</string>
     <string name="tv_language_move_up">Move up</string>
     <string name="tv_only_title">Show Android TV apps only</string>
-    <string name="tv_only_summary">Browse Google Play’s TV catalog. Search is limited to apps confirmed in the TV catalog or with explicit TV metadata. The store restarts when this changes.</string>
+    <string name="tv_only_summary">Browse Google Play’s TV catalog. Search is limited to apps confirmed in the TV catalog or with explicit TV metadata. Changes apply when you return to the store.</string>
     <string name="installer_adb_title">Built-in ADB (TCP)</string>
     <string name="installer_adb_subtitle">Install through an authorized debugging connection</string>
     <string name="installer_adb_description">No Shizuku required. Network debugging must be enabled and Aurora’s key authorized on this STB. Uses traditional ADB TCP; wireless pairing/TLS is not supported. Installation fails explicitly if the connection is unavailable.</string>

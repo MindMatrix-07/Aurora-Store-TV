@@ -6,12 +6,16 @@
 
 package com.aurora.store.tv.ui.commons
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import com.aurora.gplayapi.model.App
-import com.aurora.gplayapi.web.WebPlayClient
 import com.aurora.store.util.TvAppPolicy
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -21,11 +25,35 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 @HiltViewModel
-class TvCatalogViewModel @Inject constructor(val client: WebPlayClient) : ViewModel()
+class TvCatalogViewModel @Inject constructor(
+    factory: com.aurora.store.data.providers.WebCatalogClientFactory
+) : ViewModel() {
+    val client = factory.create(com.aurora.gplayapi.web.PlayFormFactor.TV)
+}
+
+/** Observe changes without killing the process or waiting for an unrelated recomposition. */
+@Composable
+fun rememberTvOnly(): Boolean {
+    val context = LocalContext.current
+    var enabled by remember(context) { mutableStateOf(TvAppPolicy.enabled(context)) }
+    DisposableEffect(context) {
+        val prefs = com.aurora.store.util.Preferences.getPrefs(context)
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener {
+                _,
+                key
+            ->
+            if (key == TvAppPolicy.KEY) enabled = TvAppPolicy.enabled(context)
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        enabled = TvAppPolicy.enabled(context)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    return enabled
+}
 
 @Composable
 fun tvCatalogApps(apps: List<App>, fromTvStream: Boolean = false): List<App> {
-    if (!TvAppPolicy.enabled(LocalContext.current)) return apps
+    if (!rememberTvOnly()) return apps
     if (fromTvStream) {
         TvAppPolicy.rememberTvApps(apps)
         return apps

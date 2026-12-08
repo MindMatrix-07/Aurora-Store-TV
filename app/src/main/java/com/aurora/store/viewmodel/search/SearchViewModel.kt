@@ -48,8 +48,10 @@ class SearchViewModel @Inject constructor(
     val authProvider: AuthProvider,
     private val webPlayClient: WebPlayClient,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
-    private val playClient: PlayClient
+    private val playClient: PlayClient,
+    catalogFactory: com.aurora.store.data.providers.WebCatalogClientFactory
 ) : ViewModel() {
+    private val tvCatalogClient = catalogFactory.create(com.aurora.gplayapi.web.PlayFormFactor.TV)
 
     private val _suggestions = MutableStateFlow<List<SearchSuggestion>>(emptyList())
     val suggestions = _suggestions.asStateFlow()
@@ -65,7 +67,7 @@ class SearchViewModel @Inject constructor(
             when {
                 com.aurora.store.BuildConfig.FLAVOR == "tv" &&
                     com.aurora.store.util.TvAppPolicy.enabled(context) &&
-                    !com.aurora.store.util.TvAppPolicy.accepts(app, webPlayClient) -> false
+                    !com.aurora.store.util.TvAppPolicy.accepts(app, tvCatalogClient) -> false
                 filter.noAds && app.containsAds -> false
                 filter.isFree && !app.isFree -> false
                 filter.noGMS && app.requiresGMS() -> false

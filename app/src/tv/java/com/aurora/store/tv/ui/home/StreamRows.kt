@@ -181,9 +181,20 @@ fun StreamRows(
 }
 
 @Composable
-private fun FeaturedApp(app: App, onClick: () -> Unit, actionModifier: Modifier = Modifier) {
+internal fun FeaturedApp(app: App, onClick: () -> Unit, actionModifier: Modifier = Modifier) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val typography = MaterialTheme.typography
+    val cardHeight = with(density) {
+        maxOf(
+            272.dp,
+            48.dp + 24.dp + typography.labelLarge.lineHeight.toDp() +
+                typography.headlineLarge.lineHeight.toDp() * 2 +
+                typography.bodyMedium.lineHeight.toDp() +
+                maxOf(48.dp, typography.labelLarge.lineHeight.toDp() + 20.dp)
+        )
+    }
     Box(
-        modifier = Modifier.padding(horizontal = 48.dp).fillMaxWidth().height(272.dp)
+        modifier = Modifier.padding(horizontal = 48.dp).fillMaxWidth().height(cardHeight)
             .graphicsLayer {
                 shape = RoundedCornerShape(16.dp)
                 clip = true
@@ -215,20 +226,25 @@ private fun FeaturedApp(app: App, onClick: () -> Unit, actionModifier: Modifier 
             )
             Text(
                 app.displayName,
-                modifier = Modifier.weight(1f, fill = false),
                 style = MaterialTheme.typography.headlineLarge,
                 color = Color.White,
                 maxLines = 2,
+                minLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 app.developerName,
+                style = typography.bodyMedium,
                 color = Color(0xFFCBD0D8),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Button(onClick = onClick, modifier = actionModifier) {
-                Text(stringResource(R.string.tv_view_app))
+                Text(
+                    stringResource(R.string.tv_view_app),
+                    style = typography.labelLarge,
+                    maxLines = 1
+                )
             }
         }
     }

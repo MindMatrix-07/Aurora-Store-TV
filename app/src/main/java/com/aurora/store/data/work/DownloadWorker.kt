@@ -192,6 +192,13 @@ class DownloadWorker @AssistedInject constructor(
         // the user sees the real reason instead of a generic "files not available".
         notifyStatus(DownloadStatus.PURCHASING)
         try {
+            if (download.versionCode <= 0) {
+                val metadata = com.aurora.store.util.resolveDownloadApp(
+                    com.aurora.gplayapi.model.App(packageName = download.packageName)
+                ) { deliveryClient.apps.details(it) }
+                download = Download.fromApp(metadata).copy(status = DownloadStatus.PURCHASING)
+                downloadDao.insert(download)
+            }
             download.fileList = download.fileList.ifEmpty {
                 resolveFiles(download.packageName, download.versionCode, download.offerType)
             }
@@ -428,6 +435,9 @@ class DownloadWorker @AssistedInject constructor(
 
                     else -> {
                         val userMessage = when (exception) {
+                            is com.aurora.store.util.MissingDownloadVersionException -> context.getString(
+                                R.string.download_no_compatible_version
+                            )
                             is PlayException.AppNotSupported -> context.getString(
                                 R.string.download_version_unavailable,
                                 download.versionCode

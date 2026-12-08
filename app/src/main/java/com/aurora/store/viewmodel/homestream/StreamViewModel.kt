@@ -14,7 +14,6 @@ import com.aurora.extensions.TAG
 import com.aurora.gplayapi.model.ContentType
 import com.aurora.gplayapi.model.StreamBundle
 import com.aurora.gplayapi.model.StreamCluster
-import com.aurora.gplayapi.web.WebPlayClient
 import com.aurora.store.HomeStash
 import com.aurora.store.data.model.ViewState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -32,8 +31,15 @@ import kotlinx.coroutines.sync.withLock
  */
 @HiltViewModel
 class StreamViewModel @Inject constructor(
-    private val webPlayClient: WebPlayClient
+    factory: com.aurora.store.data.providers.WebCatalogClientFactory,
+    @dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context
 ) : ViewModel() {
+    private val webPlayClient = factory.create(
+        com.aurora.store.util.TvAppPolicy.formFactor(
+            com.aurora.store.BuildConfig.FLAVOR == "tv",
+            com.aurora.store.util.TvAppPolicy.enabled(context)
+        )
+    )
 
     val liveData: MutableLiveData<ViewState> = MutableLiveData()
 
