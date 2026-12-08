@@ -1,0 +1,115 @@
+# First-time setup
+
+Set up Aurora Store TV on your own device or with the device owner's permission. **Built-in ADB is optional; start with the Session installer when Android's installation prompts work.**
+
+[Download the latest APK](https://github.com/MindMatrix-07/Aurora-Store-TV/releases/latest) · [Back to README](../README.md)
+
+## Choose a setup path
+
+| Device behavior | Setup path |
+| --- | --- |
+| Android allows the normal installation prompt | Use the Session installer. No debugging setup is needed. |
+| Normal prompts are blocked, but legacy network debugging is available | Use Built-in ADB after enabling and authorizing that connection. |
+| Only USB debugging is available | An authorized computer may be needed to enable legacy TCP debugging. |
+| Only pairing-code wireless debugging is available | Aurora cannot pair directly in the current implementation. Use another supported installer or a supported computer-assisted path to legacy TCP, if the firmware permits it. |
+| Neither installation prompts nor an authorized installation/debugging method is available | Aurora cannot install itself or other apps on that device by itself. |
+
+## Normal setup: Session installer
+
+1. Download `Aurora-Store-TV-<version>.apk` from this repository's releases.
+2. Transfer it to the TV/STB using a method the device supports and open the APK.
+3. Allow the app opening that APK to install unknown apps if Android requests it, then approve the installation.
+4. Open Aurora Store TV, complete onboarding and choose an account.
+5. Allow **Aurora Store TV** to install unknown apps when requested. This is separate from the permission used to install Aurora itself.
+6. Open **Settings → Installation → Installation method → Session installer**.
+7. Download an app and approve Android's installation prompt.
+
+Some firmware blocks or removes the installer prompt. In that case, granting the unknown-apps permission alone may not help; use a supported alternative below.
+
+## Optional setup: Built-in ADB (TCP)
+
+This installer connects to an authorized **legacy ADB TCP endpoint on the same device**. It does not need a separate Shizuku app/server, but it cannot enable debugging or approve its own authorization.
+
+You need all three:
+
+- A running legacy TCP debugging listener.
+- The correct device address and port.
+- Authorization for **Aurora's own ADB key**.
+
+**USB debugging and network debugging are different.** Turning on USB debugging alone does not make `127.0.0.1:5555` available.
+
+### Option 1: Enable legacy network debugging in device settings
+
+1. With the owner's permission, enable Developer options. The menu location and activation steps depend on the firmware; they commonly involve selecting the build number repeatedly in the device's About screen.
+2. Look for a setting explicitly providing **network/TCP debugging** and enable it.
+3. Note the actual listening port. Use `5555` only if that is the port the device is configured to use.
+4. Continue to [Configure Aurora](#configure-aurora).
+
+A setting called **Wireless debugging** with pairing codes and changing ports may use TLS. That is a different protocol and is not supported directly by Aurora's current TCP installer. Entering a TLS pairing or connection port here will not add pairing support.
+
+### Option 2: Enable legacy TCP debugging from an authorized computer
+
+Use this path only if the device supports it. A USB socket on an STB does not necessarily provide a computer-facing ADB connection; follow the firmware's supported connection method.
+
+1. Install the official [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) on the computer and open a terminal in the directory containing `adb`.
+2. Enable USB debugging on the device and connect it through a supported data/debugging connection.
+3. Run:
+
+   ```sh
+   adb devices
+   ```
+
+4. The owner must approve the computer's authorization prompt on the device if shown. Continue only when the intended device is listed as `device`, rather than `unauthorized` or `offline`.
+5. If Aurora cannot be installed through the normal installer, install the downloaded APK from this authorized connection:
+
+   ```sh
+   adb -s DEVICE_SERIAL install -r "path/to/Aurora-Store-TV-VERSION.apk"
+   ```
+
+6. Enable the legacy TCP listener:
+
+   ```sh
+   adb -s DEVICE_SERIAL tcpip 5555
+   ```
+
+   Replace `DEVICE_SERIAL` with the intended device's identifier from `adb devices`, and replace the APK path/version with your downloaded file. In Windows PowerShell, replace `adb` with `.\adb.exe` when running directly from the Platform-Tools directory.
+
+7. ADB may briefly disconnect while its daemon restarts in TCP mode. If the firmware accepts the command, continue to [Configure Aurora](#configure-aurora).
+
+The command requires an **already working, authorized ADB connection**. It cannot bootstrap itself through the same refused TCP port. An authorized connection using another computer-supported transport can also be used if the firmware permits changing to legacy TCP mode.
+
+Some firmware rejects TCP mode, restricts its listening address or resets it after reboot. Aurora cannot override those restrictions.
+
+### Configure Aurora
+
+1. Open **Settings → Installation → Installation method → Built-in ADB (TCP)**.
+2. Enter `127.0.0.1` as the address if the device's ADB listener accepts loopback connections. If the firmware binds only to the device's own network address, enter that address instead. **Do not enter the computer's address or another device's address.**
+3. Enter the actual TCP port configured above, such as `5555`.
+4. Select **Test connection and select**.
+5. Approve Aurora's authorization prompt on the TV/STB if shown, then retry the connection check if necessary. The computer's authorization and Aurora's authorization use different keys; authorizing the computer does not automatically authorize Aurora.
+6. After the connection/access check succeeds, use Built-in ADB for installations.
+
+Keep the debugging connection on a trusted network and disable it when no longer needed. Legacy TCP is unencrypted. Aurora stores its ADB identity in app-private, non-backup storage; clearing its data or reinstalling after uninstalling can require fresh authorization.
+
+## After setup
+
+Later installations can use the saved address, port and identity while the listener and authorization remain available. The initial permission/debugging setup is not universally one-click.
+
+After a reboot, firmware changes or revoked authorization, you may need to re-enable debugging or authorize the connection again. Updating an existing stable Aurora installation with the same signing identity preserves its app data; uninstalling first can remove it.
+
+## Troubleshooting
+
+| Message or symptom | Meaning / next step |
+| --- | --- |
+| `ECONNREFUSED` / Connection refused | The connection was refused at that address/port, before key authorization. Check that legacy TCP debugging is listening and that the address/port are correct. USB debugging alone is insufficient. |
+| Connection timeout | Check the listening address, network availability and firmware restrictions. A timeout alone does not establish that a key was rejected. |
+| Authorization rejected or not completed | Check the device for Aurora's authorization prompt. Approve it with the owner's permission and retry. |
+| Pairing/TLS endpoint required | This TCP installer cannot perform modern wireless pairing. Use a supported legacy endpoint or another installer. |
+| `ADB exec service unavailable` on an older release | Update to v1.0.3 or newer, which includes handling for delayed close packets between installation commands. A genuine daemon/service restriction can still cause a command to fail. |
+| No compatible APK version / `AppNotSupported` | A delivery/availability issue, separate from installer setup. Check the app variant, account/region and device profile. A TV catalog listing does not guarantee a downloadable APK. |
+| Installation rejected by the package manager | Check the reported reason, such as signature mismatch, incompatible Android version, storage or firmware policy. Debugging does not bypass package-manager policy. |
+| Normal installation confirmation cannot be selected | Use an owner-authorized alternative supported by that device, such as Built-in ADB, Shizuku or root. Aurora cannot repair or replace a blocked system installer by itself. |
+
+## Reference
+
+The official [ADB command reference](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/docs/user/adb.1.md) distinguishes USB mode, TCP mode, network connections and pairing. Device-specific menu names and firmware behavior can vary.
