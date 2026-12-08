@@ -10,7 +10,7 @@ class FeaturedSelectionTest {
     @Test fun rotatesAcrossAllSectionsBeforeReturningToTheTopRow() {
         assertEquals(
             listOf("a", "x", "z", "b", "y", "c"),
-            featuredSuggestions(listOf(listOf("a", "c", "b"), listOf("x", "y"), listOf("z"))) {
+            featuredSuggestions(listOf(listOf("a", "b", "c"), listOf("x", "y"), listOf("z"))) {
                 it
             }
         )
