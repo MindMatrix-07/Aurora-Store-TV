@@ -51,6 +51,30 @@ internal class AdbWire(private val socket: Socket = Socket()) : Closeable {
     private data class Packet(val command: Int, val arg0: Int, val arg1: Int, val body: ByteArray)
     private var maxPayload = 4096
     private var nextId = 1
+    private val completedStreams = linkedSetOf<Pair<Int, Int>>()
+
+    private fun complete(remote: Int, local: Int) {
+        completedStreams.add(remote to local)
+        if (completedStreams.size > 32) completedStreams.remove(completedStreams.first())
+        send(CLSE, local, remote)
+    }
+
+    /** adbd can acknowledge a close after the next service has already been opened. */
+    private fun receiveForStream(): Packet {
+        repeat(32) {
+            val packet = receive()
+            if (packet.command == CLSE &&
+                completedStreams.any { (remote, local) ->
+                    packet.arg1 == local && (packet.arg0 == remote || packet.arg0 == 0)
+                }
+            ) {
+                // The completed stream has already been closed. Replying again creates a loop.
+                return@repeat
+            }
+            return packet
+        }
+        throw IOException("Too many delayed ADB close packets")
+    }
     private fun send(type: Int, a: Int, b: Int, data: ByteArray = byteArrayOf()) {
         val header = ByteBuffer.allocate(24).order(ByteOrder.LITTLE_ENDIAN)
             .putInt(type).putInt(a).putInt(b).putInt(data.size)
@@ -141,12 +165,12 @@ internal class AdbWire(private val socket: Socket = Socket()) : Closeable {
         require(!command.contains('\u0000'))
         val local = nextId++
         send(OPEN, local, 0, ("exec:" + command + "\u0000").toByteArray())
-        val opened = receive()
+        val opened = receiveForStream()
         check(opened.command == OKAY && opened.arg1 == local) { "ADB exec service unavailable" }
         val remote = opened.arg0
         val output = java.io.ByteArrayOutputStream()
         fun readPacket(): Boolean {
-            val p = receive()
+            val p = receiveForStream()
             check(p.arg0 == remote && p.arg1 == local) { "Unexpected ADB stream" }
             when (p.command) {
                 WRTE -> {
@@ -155,7 +179,7 @@ internal class AdbWire(private val socket: Socket = Socket()) : Closeable {
                     send(OKAY, local, remote)
                 }
                 CLSE -> {
-                    send(CLSE, local, remote)
+                    complete(remote, local)
                     return false
                 }
                 OKAY -> return true
@@ -172,7 +196,7 @@ internal class AdbWire(private val socket: Socket = Socket()) : Closeable {
                     send(WRTE, local, remote, buffer.copyOf(count))
                     // Each stdin frame must be acknowledged. Early pm failure can write an error first.
                     while (true) {
-                        val p = receive()
+                        val p = receiveForStream()
                         check(p.arg0 == remote && p.arg1 == local)
                         when (p.command) {
                             OKAY -> break
@@ -182,7 +206,7 @@ internal class AdbWire(private val socket: Socket = Socket()) : Closeable {
                                 send(OKAY, local, remote)
                             }
                             CLSE -> {
-                                send(CLSE, local, remote)
+                                complete(remote, local)
                                 throw IOException(
                                     output.toString("UTF-8").ifBlank {
                                         "Install stream closed before all APK bytes were accepted"

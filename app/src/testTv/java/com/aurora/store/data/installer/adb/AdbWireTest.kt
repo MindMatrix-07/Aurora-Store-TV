@@ -19,6 +19,55 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AdbWireTest {
+    @Test fun sequentialCommandsIgnoreDelayedClosesWithoutAcknowledgingThemAgain() {
+        val key = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
+        val worker = Executors.newSingleThreadExecutor()
+        try {
+            ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress()).use { server ->
+                val peer = worker.submit {
+                    server.accept().use { socket ->
+                        socket.soTimeout = 10000
+                        assertEquals(AdbWire.CNXN, read(socket).type)
+                        send(socket, AdbWire.CNXN, 0x01000000, 4096)
+                        var previousRemote = 0
+                        var previousLocal = 0
+                        repeat(3) { index ->
+                            val open = read(socket)
+                            assertEquals(AdbWire.OPEN, open.type)
+                            val remote = index + 80
+                            if (index == 1) {
+                                send(socket, AdbWire.CLSE, previousRemote, previousLocal)
+                            }
+                            send(socket, AdbWire.OKAY, remote, open.a)
+                            if (index == 2) {
+                                send(socket, AdbWire.CLSE, previousRemote, previousLocal)
+                            }
+                            send(
+                                socket,
+                                AdbWire.WRTE,
+                                remote,
+                                open.a,
+                                "result-$index".toByteArray()
+                            )
+                            assertEquals(AdbWire.OKAY, read(socket).type)
+                            send(socket, AdbWire.CLSE, remote, open.a)
+                            assertEquals(AdbWire.CLSE, read(socket).type)
+                            previousRemote = remote
+                            previousLocal = open.a
+                        }
+                    }
+                }
+                AdbWire().use { wire ->
+                    wire.connect("127.0.0.1", server.localPort, key)
+                    repeat(3) { index -> assertEquals("result-$index", wire.exec("echo $index")) }
+                }
+                peer.get(10, TimeUnit.SECONDS)
+            }
+        } finally {
+            worker.shutdownNow()
+        }
+    }
+
     private data class Packet(val type: Int, val a: Int, val b: Int, val data: ByteArray)
     private fun read(socket: Socket): Packet {
         val input = DataInputStream(socket.getInputStream())
