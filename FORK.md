@@ -307,7 +307,7 @@ connection and disable network debugging when no longer needed. Keys are not
 exported or included in backups. Loss of authorization produces an explicit
 error rather than falling back to an OEM installer that may be blocked.
 
-The Jio InstallStart behavior was reported by the user, not independently
+The firmware-specific InstallStart behavior was reported by the user, not independently
 reproduced here. Shizuku succeeding as shell is evidence that a direct ADB shell
 installer may work on that box, not a guarantee for all STBs. RSA challenge and
 binary-stream protocol tests use a local simulated daemon. Live authorization,
@@ -342,5 +342,5 @@ deduplication and empty catalogs.
 The release presentation uses only user-supplied screenshots 2–4; the Accounts
 capture is excluded. No third-party catalog artwork has been relicensed by
 this fork. Stable describes the release channel, not certification on every
-TV/STB. Physical-device QA, Google login and live Jio ADB installation retain
+TV/STB. Physical-device QA, Google login and live STB ADB installation retain
 the limitations recorded in README.md and the release notes.

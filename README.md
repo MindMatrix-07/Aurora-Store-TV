@@ -1,95 +1,118 @@
-# <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Aurora Store logo" width="36" height="36" align="top"> Aurora Store TV
+<p align="center">
+  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Aurora Store logo" width="88" height="88">
+</p>
+<h1 align="center">Aurora Store TV</h1>
+<p align="center"><strong>Your apps. Your remote. Your big screen.</strong></p>
+<p align="center">Browse apps and games, manage accounts, and choose how you install.<br>A community-maintained Android TV adaptation of Aurora Store.</p>
+<p align="center">
+  <a href="https://github.com/MindMatrix-07/Aurora-Store-TV/releases/latest"><strong>Download APK</strong></a> ·
+  <a href="docs/FEATURES.md">All features</a> ·
+  <a href="https://github.com/MindMatrix-07/Aurora-Store-TV/releases">Release notes</a> ·
+  <a href="https://github.com/MindMatrix-07/Aurora-Store-TV/issues">Report an issue</a>
+</p>
+<p align="center"><strong>Android 6.0+</strong> &nbsp; · &nbsp; <strong>Remote + touch</strong> &nbsp; · &nbsp; <strong>GPL-3.0-or-later</strong></p>
 
-A community-maintained Android TV adaptation of [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore), maintained by **Mindmatrix-07**.
-Browse the Google Play catalog with a remote or touch input, manage accounts,
-and install or update apps using the installer that fits your device.
+---
 
-**Unofficial fork.** This project is not affiliated with or endorsed by Aurora OSS,
-Google, or the developers of apps shown in the catalog. The interface source is
-licensed **GPL-3.0-or-later**; upstream authorship and notices are retained.
+## Made for the big screen
 
-[Download the latest release](https://github.com/MindMatrix-07/Aurora-Store-TV/releases/latest) ·
-[Release notes](https://github.com/MindMatrix-07/Aurora-Store-TV/releases) ·
-[Report an issue](https://github.com/MindMatrix-07/Aurora-Store-TV/issues)
+Aurora Store TV brings the Aurora Store experience to Android TV and compatible set-top boxes: horizontal app rows, a fading featured carousel, clear remote focus, compact app details, and touch-friendly controls.
 
-## Screenshots
+Maintained by **[Mindmatrix-07](https://github.com/MindMatrix-07)**. Based on **[Aurora OSS Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore)**.
 
-![Home with featured suggestions and horizontal app rows](docs/screenshots/home.png)
-![App details and installation controls](docs/screenshots/app-details.png)
-![Built-in ADB installer setup](docs/screenshots/adb-installer.png)
+> **Independent community fork.** This project is not endorsed by Aurora OSS or the catalog service provider. Upstream authorship, copyright and license notices are preserved.
 
-These supplied captures show the TV interface. Third-party catalog content and
-artwork remain the property of their respective owners. The Accounts capture
-was intentionally excluded; Accounts has since been redesigned.
+## Take a look
 
-## Features
+<p><img src="docs/screenshots/home.png" alt="TV home screen with featured apps and horizontal browsing rows" width="100%"></p>
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/app-details.png" alt="App details with installation controls and screenshot gallery" width="100%"></td>
+    <td width="50%"><img src="docs/screenshots/adb-installer.png" alt="Built-in ADB connection setup" width="100%"></td>
+  </tr>
+  <tr><td align="center"><strong>Explore before you install</strong></td><td align="center"><strong>Choose your installation method</strong></td></tr>
+</table>
 
-- Remote and touch navigation with clear focus outlines.
-- Apps and games, search, and a featured carousel that takes turns across loaded sections.
-- Compact app details, screenshots, ratings, download progress, and updates.
-- Anonymous and Google accounts; supported microG account integration.
-- Aurora settings, installer selection, update restrictions, languages, and app lock.
-- Optional **Show Android TV apps only** filter under Settings → Security.
-- **Built-in ADB (TCP)** installation for compatible devices, without a Shizuku app/server.
+Screenshots show the TV interface; labels and layouts may evolve between releases. Catalog images, app names and artwork belong to their respective owners. [Screenshot notice](LICENSES/LicenseRef-Documentation-Screenshots.txt).
 
-## Install
+## Everything at a glance
 
-1. Download the APK from [Releases](https://github.com/MindMatrix-07/Aurora-Store-TV/releases/latest).
-2. Open it on your Android TV device and follow Android's installation prompts.
-3. Complete onboarding and choose an account and installer.
+| Area | What you can do |
+| --- | --- |
+| **TV navigation** | Browse with a D-pad, select with a remote, or use touch/mouse input. Clear focus outlines, icon actions and restored app focus support navigation. |
+| **Discovery** | Browse Apps and Games, scroll horizontal rows, load more results, and watch featured suggestions fade between unique apps from all loaded sections. Rotation pauses while the featured action is focused or the page is inactive. |
+| **TV-only catalog** | Switch to Play’s TV feed under Security. TV and general catalogs keep separate state, and the setting applies without restarting the app. |
+| **Search** | Search by app name, keyword or exact package name, with suggestions, paged results and D-pad navigation between the field and results. |
+| **App details** | View version information, available size/date/download metadata, pricing and ads labels, changelog, expandable description, screenshots, ratings and reviews. Availability depends on the listing. |
+| **Installation** | Choose the session installer, built-in ADB TCP, Shizuku, root or other supported upstream integrations, depending on device capabilities. APK and split-package handling are retained. |
+| **Downloads** | Track progress and status, cancel active work, retry failed/cancelled downloads, install ready downloads and open their app details. |
+| **Updates** | Check for updates, update individual apps or all eligible apps, cancel queued work, review permission/tracker changes where available, and manage ignored updates. |
+| **Accounts** | Use anonymous or personal accounts, add supported device accounts through microG, select an active account, refresh sessions, remove accounts or sign out. |
+| **Preferences** | Manage permissions, installation, languages, appearance, notifications, networking, update scheduling/restrictions and security through Aurora’s settings. |
+| **Security & provenance** | Use supported app-lock authentication, confirm external links, inspect release checksums/public certificates, and access matching source and license notices. |
 
-Requires Android 6.0 (API 23) or newer. The stable package is `com.aurora.store.tv`.
-Earlier debug builds use `com.aurora.store.tv.debug`: the stable app installs
-separately, so configure its accounts again. Future stable updates require the
-same signing identity. APK checksums and the certificate fingerprint accompany
-each release. The release APK does not use the public AOSP debug key.
+**[Explore the complete feature guide →](docs/FEATURES.md)** — controls, installer requirements, account behavior and every settings category.
 
-### Built-in ADB
+## Get started
 
-Select **Settings → Installation → Installation method → Built-in ADB (TCP)**.
-Enable network debugging using your firmware's controls, use a loopback address
-(default `127.0.0.1`) or the current device's own address and its actual TCP port,
-and approve Aurora's debugging key. Then test and select the installer.
+1. Open **[Latest release](https://github.com/MindMatrix-07/Aurora-Store-TV/releases/latest)** and download the `Aurora-Store-TV-<version>.apk` asset.
+2. Install it on your Android TV device using an installation method your firmware permits.
+3. Complete onboarding, choose an account, review permissions and select your preferred installer.
+4. Use **Apps**, **Games**, **Search** and **Updates** from the top navigation. The gear opens settings; the profile icon opens accounts.
 
-This mode uses authorized Android shell access to stream APKs and split APKs
-into package-manager sessions. It does not patch system files, enable debugging,
-or override package-manager policy. Legacy ADB TCP is unencrypted: use a trusted
-connection and disable debugging when no longer needed. Wireless pairing/TLS
-is not implemented. Reboots may require re-enabling network debugging.
+| Requirement | Detail |
+| --- | --- |
+| Android | 6.0 / API 23 or newer |
+| Stable package | `com.aurora.store.tv` |
+| Input | Remote/D-pad, touch or mouse |
+| Connectivity | Internet for catalog access and downloads |
+| Store updates | Download new versions from this repository’s releases |
 
-## Compatibility and known limitations
+Existing stable installations can update with the same signing identity while retaining their app data. Older development APKs use `com.aurora.store.tv.debug` and install separately.
 
-- A TV interface does not make every catalog app compatible with a remote or TV.
-- TV-only mode requests Play’s TV catalog. Search and phone-only chart APIs are restricted to discovered TV catalog entries or explicit TV metadata; this can omit compatible apps. Changes apply in the app, with separate cached pages for the TV and general catalogs.
-- Google login depends on Google accepting the embedded flow and the device's WebView.
-- Installer support depends on firmware and permissions. Built-in ADB has protocol tests, but live Jio/STB installation is not independently verified by this project.
-- Physical-device focus, accessibility and scroll frame rates still need broader testing.
-- The fork has no self-update feed; install store updates from this repository's releases.
+### Pick an installer
 
-## Build and contribute
+| Method | Requirements / behavior |
+| --- | --- |
+| **Session installer** | Android package-install sessions, including split APKs. Firmware confirmation and installation permission may be required. |
+| **Built-in ADB (TCP)** | Authorized legacy debugging connection to the same device. No separate Shizuku app/server is needed for this mode. |
+| **Shizuku** | A supported, running Shizuku service and authorization. |
+| **Root** | Root access granted to Aurora. |
+| **Other upstream methods** | Availability depends on installed services, device-owner status and firmware. The installer picker shows applicable options; legacy methods retain their upstream limitations. |
 
-Use JDK 21, Android SDK 37 and the checked-in Gradle wrapper:
+**Built-in ADB setup:** Settings → Installation → Installation method → Built-in ADB (TCP). Enable network debugging using the device’s own controls, enter its address/port, authorize Aurora’s key, then select **Test connection and select**. The default address is `127.0.0.1`; the connection must target this device.
+
+ADB mode uses authorized shell access and raw binary streams for package-manager sessions. It preserves its own app-private identity outside backups and reports failures explicitly. Legacy ADB TCP is unencrypted: use a trusted connection and disable debugging when finished. Wireless pairing/TLS is not implemented. Firmware may require debugging to be re-enabled after a reboot.
+
+## Know before you install
+
+- A TV interface or TV catalog listing does not guarantee every app will work with a remote or be downloadable for your device profile, account and region.
+- TV-only search is limited to discovered TV catalog entries or explicit TV metadata, so some compatible apps may be omitted.
+- Personal-account login depends on the account provider accepting the embedded sign-in flow and the device’s WebView.
+- Installer permissions and firmware policy still apply. Built-in ADB cannot enable debugging or override package-manager restrictions.
+- Test coverage varies by release. Check the release notes and manifest for the exact build, test and device-verification status; the latest patch does not claim completed end-to-end installation testing.
+- The fork has no automatic store self-update feed. Get updates from this repository’s releases.
+
+## Build, contribute and get help
+
+Use **JDK 21**, **Android SDK 37** and the included Gradle wrapper:
 
 ```sh
-bash ./gradlew :app:assembleTvDebug :app:testTvDebugUnitTest :app:lintTvDebug
+bash ./gradlew :app:assembleTvDebug
 ```
 
-A production APK uses `:app:assembleTvRelease` and your own private signing key.
-See [build, provenance and signing instructions](FORK.md),
-[contribution guidelines](CONTRIBUTING.md), and [security reporting](SECURITY.md).
-Source archives exclude secrets and build output. Initialize Git after extracting
-an archive because the upstream build reads commit metadata.
+A production APK uses `:app:assembleTvRelease` with your own private signing configuration. Source archives exclude private release signing credentials and build output. Initialize Git after extracting an archive because the upstream build reads commit metadata.
 
-## Credits and licensing
+- [Build, signing and fork provenance](FORK.md)
+- [Contribution guidelines and verification commands](CONTRIBUTING.md)
+- [Bug reports](https://github.com/MindMatrix-07/Aurora-Store-TV/issues/new/choose)
+- [Private security reporting](SECURITY.md)
+- [TV privacy notes](POLICY-TV.md) and [upstream privacy policy](POLICY.md)
 
-Based on Aurora OSS Aurora Store. Credit remains with Aurora OSS, Rahul Kumar
-Patel, The Calyx Institute, translators, and all other upstream contributors.
-Mindmatrix-07 maintains this TV fork. Development uses AI assistance; maintainers
-remain responsible for review, testing and releases.
+## Credits and license
 
-Read [LICENSE](LICENSE), [LICENSES](LICENSES), [third-party notices](THIRD_PARTY.md), [fork provenance](FORK.md),
-[TV privacy notes](POLICY-TV.md), [upstream privacy information](POLICY.md), and [upstream disclaimer](DISCLAIMER.md).
-The [historical upstream README](docs/upstream/README.md) is retained for attribution;
-its official downloads and signing fingerprints do not describe this fork.
-Supplied screenshots have a [separate notice](LICENSES/LicenseRef-Documentation-Screenshots.txt)
-covering the captures, without relicensing third-party artwork.
+Aurora OSS, Rahul Kumar Patel, The Calyx Institute, translators and upstream contributors created the foundation of this project. **Mindmatrix-07** maintains the TV fork. Development uses AI assistance; maintainers remain responsible for review and releases.
+
+Licensed **GPL-3.0-or-later**. Releases provide the matching app source, exact GPL dependency source, available third-party notices, checksums and a public signing certificate. Private release signing keys are never distributed.
+
+[License](LICENSE) · [License texts](LICENSES) · [Third-party components](THIRD_PARTY.md) · [Upstream disclaimer](DISCLAIMER.md) · [Historical upstream README](docs/upstream/README.md)
