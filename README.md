@@ -1,4 +1,4 @@
-# Aurora Store TV
+# <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Aurora Store logo" width="40" height="40"> Aurora Store TV
 
 A community-maintained Android TV adaptation of [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore), maintained by **Mindmatrix-07**.
 Browse the Google Play catalog with a remote or touch input, manage accounts,
