@@ -77,6 +77,9 @@ fun AppDetailsScreen(
     downloadsViewModel: DetailsDownloadsViewModel = hiltViewModel(key = "$packageName/downloads")
 ) {
     val context = LocalContext.current
+    val ratingLocale = androidx.core.os.ConfigurationCompat.getLocales(
+        androidx.compose.ui.platform.LocalConfiguration.current
+    )[0] ?: java.util.Locale.ROOT
     val installWithPermissions = rememberInstallWithPermissions()
     val reviewUpdate = rememberUpdateReview(viewModel::getNewTrackers)
     val app by viewModel.app.collectAsStateWithLifecycle()
@@ -356,7 +359,7 @@ fun AppDetailsScreen(
                         title = stringResource(R.string.details_ratings),
                         subtitle = if (loadedApp.rating.average > 0) {
                             String.format(
-                                java.util.Locale.getDefault(),
+                                ratingLocale,
                                 "%.1f / 5",
                                 loadedApp.rating.average
                             ) +
