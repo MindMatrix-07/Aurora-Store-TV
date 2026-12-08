@@ -17,19 +17,16 @@ internal object AdbIdentity {
         val secret = File(dir, "private.pk8")
         if (secret.isFile) {
             val factory = KeyFactory.getInstance("RSA")
-            val privateKey = factory.generatePrivate(PKCS8EncodedKeySpec(secret.readBytes()))
-            // Conscrypt's OpenSSLRSAPrivateKey does not implement RSAPrivateCrtKey.
-            // Ask its provider for the CRT spec instead, preserving the existing ADB identity.
-            val spec = factory.getKeySpec(
-                privateKey,
-                java.security.spec.RSAPrivateCrtKeySpec::class.java
-            )
-            val publicKey = factory.generatePublic(
-                java.security.spec.RSAPublicKeySpec(
-                    spec.modulus,
-                    spec.publicExponent
-                )
-            )
+            val encoded = secret.readBytes()
+            val privateKey = factory.generatePrivate(PKCS8EncodedKeySpec(encoded))
+            // Android providers can expose an opaque RSA key without CRT interfaces/getters.
+            // Derive only the public fields from its encoding, preserving the authorized identity.
+            val spec = try {
+                AdbRsaPublicKey.fromPrivateEncoding(encoded)
+            } catch (error: IllegalArgumentException) {
+                throw java.security.InvalidKeyException("Invalid saved ADB RSA identity", error)
+            }
+            val publicKey = factory.generatePublic(spec)
             return KeyPair(publicKey, privateKey)
         }
         val key = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
