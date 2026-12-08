@@ -10,8 +10,8 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
-import com.aurora.gplayapi.PlayClient
 import com.aurora.gplayapi.model.App
+import com.aurora.gplayapi.web.WebPlayClient
 import com.aurora.store.util.TvAppPolicy
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -21,11 +21,15 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 @HiltViewModel
-class TvCatalogViewModel @Inject constructor(val client: PlayClient) : ViewModel()
+class TvCatalogViewModel @Inject constructor(val client: WebPlayClient) : ViewModel()
 
 @Composable
-fun tvCatalogApps(apps: List<App>): List<App> {
+fun tvCatalogApps(apps: List<App>, fromTvStream: Boolean = false): List<App> {
     if (!TvAppPolicy.enabled(LocalContext.current)) return apps
+    if (fromTvStream) {
+        TvAppPolicy.rememberTvApps(apps)
+        return apps
+    }
     val model: TvCatalogViewModel = hiltViewModel()
     return produceState<List<App>>(emptyList(), apps, model) {
         value = emptyList()

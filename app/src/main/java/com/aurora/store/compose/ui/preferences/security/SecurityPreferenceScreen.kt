@@ -81,6 +81,8 @@ private fun ScreenContent() {
                     fun change(value: Boolean) {
                         tvOnly = value
                         context.save(com.aurora.store.util.TvAppPolicy.KEY, value)
+                        // Discard cached phone/TV stream cursors when changing catalogs.
+                        com.aurora.store.util.RestartUtil.restart(context)
                     }
                     ListItem(
                         modifier = Modifier.tvFocusOutline().clickable { change(!tvOnly) },

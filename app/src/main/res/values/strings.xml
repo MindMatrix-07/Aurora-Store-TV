@@ -762,7 +762,7 @@
     <string name="action_check">"Check"</string>
     <string name="tv_language_move_up">Move up</string>
     <string name="tv_only_title">Show Android TV apps only</string>
-    <string name="tv_only_summary">Show apps with TV support reported by Play. Apps without confirmed TV compatibility are hidden.</string>
+    <string name="tv_only_summary">Browse Google Play’s TV catalog. Search is limited to apps confirmed in the TV catalog or with explicit TV metadata. The store restarts when this changes.</string>
     <string name="installer_adb_title">Built-in ADB (TCP)</string>
     <string name="installer_adb_subtitle">Install through an authorized debugging connection</string>
     <string name="installer_adb_description">No Shizuku required. Network debugging must be enabled and Aurora’s key authorized on this STB. Uses traditional ADB TCP; wireless pairing/TLS is not supported. Installation fails explicitly if the connection is unavailable.</string>

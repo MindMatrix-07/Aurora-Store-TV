@@ -60,7 +60,7 @@ is not implemented. Reboots may require re-enabling network debugging.
 ## Compatibility and known limitations
 
 - A TV interface does not make every catalog app compatible with a remote or TV.
-- TV-only filtering hides apps without confirmed Play TV metadata, which can omit compatible apps.
+- TV-only mode requests Play’s TV catalog. Search and phone-only chart APIs are restricted to discovered TV catalog entries or explicit TV metadata; this can omit compatible apps. Changing this setting restarts the store to discard the previous catalog’s cached pages.
 - Google login depends on Google accepting the embedded flow and the device's WebView.
 - Installer support depends on firmware and permissions. Built-in ADB has protocol tests, but live Jio/STB installation is not independently verified by this project.
 - Physical-device focus, accessibility and scroll frame rates still need broader testing.

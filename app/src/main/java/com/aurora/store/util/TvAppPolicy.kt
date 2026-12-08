@@ -3,20 +3,36 @@
  * SPDX-FileCopyrightText: 2026 Aurora Store TV contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
-
 package com.aurora.store.util
+
 import android.content.Context
-import com.aurora.gplayapi.PlayClient
 import com.aurora.gplayapi.model.App
+import com.aurora.gplayapi.model.ContentType
+import com.aurora.gplayapi.web.PlayFormFactor
+import com.aurora.gplayapi.web.WebPlayClient
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
 object TvAppPolicy {
     const val KEY = "TV_APPS_ONLY"
-    private val known = ConcurrentHashMap<String, Boolean>()
-    private val requests = Semaphore(4)
+    private val tvPackages = ConcurrentHashMap.newKeySet<String>()
+    private val catalogLock = Mutex()
+    private var refreshAfter = 0L
+
     fun enabled(context: Context) = Preferences.getBoolean(context, KEY, false)
+
+    fun formFactor(tvBuild: Boolean, tvOnly: Boolean): PlayFormFactor =
+        if (tvBuild && tvOnly) PlayFormFactor.TV else PlayFormFactor.PHONE
+
+    // Only call for results returned by a TV-form-factor stream, never phone search results.
+    fun rememberTvApps(apps: List<App>) {
+        tvPackages.addAll(apps.map { it.packageName }.filter { it.isNotBlank() })
+    }
+
+    fun isKnownTvApp(app: App): Boolean = app.packageName in tvPackages || hasTvSurface(app)
+
     fun hasTvSurface(app: App): Boolean = hasTvSurface(app.deviceSurfaces)
     fun hasTvSurface(surfaces: List<com.aurora.gplayapi.model.DeviceSurface>): Boolean =
         surfaces.any {
@@ -25,22 +41,31 @@ object TvAppPolicy {
                 it.name.equals("Google TV", true) ||
                 Regex("(?i)(?:form_factor|device)=tv(?:[&#]|$)").containsMatchIn(it.browseUrl)
         }
-    suspend fun accepts(app: App, client: PlayClient): Boolean {
-        if (hasTvSurface(app)) return true
-        known[app.packageName]?.let { return it }
-        return requests.withPermit {
-            known[app.packageName] ?: try {
-                hasTvSurface(client.apps.details(app.packageName)).also {
-                    known[app.packageName] =
-                        it
+
+    /** Search/charts are phone-only APIs: intersect them with Play's TV catalog. */
+    suspend fun accepts(app: App, client: WebPlayClient): Boolean {
+        if (isKnownTvApp(app)) return true
+        catalogLock.withLock {
+            if (System.currentTimeMillis() < refreshAfter) return@withLock
+            try {
+                // The shared client requests TV streams while this preference is enabled.
+                for (category in listOf(ContentType.APPLICATION, ContentType.GAME)) {
+                    var bundle = client.streams.categoryStream(category)
+                    rememberTvApps(bundle.clusters.flatMap { it.apps })
+                    repeat(2) {
+                        val next = bundle.next ?: return@repeat
+                        bundle = client.streams.next(next)
+                        rememberTvApps(bundle.clusters.flatMap { it.apps })
+                    }
                 }
-            } catch (
-                cancelled: CancellationException
-            ) {
+                refreshAfter = System.currentTimeMillis() + 10 * 60_000L
+            } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                false
+                // Retain positive evidence, but retry transient failures; never cache false per app.
+                refreshAfter = System.currentTimeMillis() + 10_000L
             }
         }
+        return isKnownTvApp(app)
     }
 }

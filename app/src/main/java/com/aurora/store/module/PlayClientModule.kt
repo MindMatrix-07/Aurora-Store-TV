@@ -92,6 +92,18 @@ object PlayClientModule {
      */
     @Singleton
     @Provides
-    fun providesWebPlayClient(engine: HttpEngine, spoofProvider: SpoofProvider): WebPlayClient =
-        WebPlayClient(engine, locale = { spoofProvider.locale })
+    fun providesWebPlayClient(
+        engine: HttpEngine,
+        spoofProvider: SpoofProvider,
+        @dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context
+    ): WebPlayClient = WebPlayClient(
+        engine,
+        locale = { spoofProvider.locale },
+        formFactor = {
+            com.aurora.store.util.TvAppPolicy.formFactor(
+                com.aurora.store.BuildConfig.FLAVOR == "tv",
+                com.aurora.store.util.TvAppPolicy.enabled(context)
+            )
+        }
+    )
 }

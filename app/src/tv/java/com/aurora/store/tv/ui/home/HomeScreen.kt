@@ -83,6 +83,7 @@ fun HomeScreen(
     }
     var section by rememberSaveable { mutableStateOf(defaultSection) }
     val forYouEnabled = Preferences.getBoolean(context, Preferences.PREFERENCE_FOR_YOU, true)
+    val tvOnly = com.aurora.store.util.TvAppPolicy.enabled(context)
     val sectionState = rememberSaveableStateHolder()
     var lastAppFocus by rememberSaveable { mutableStateOf<String?>(null) }
     val appsViewModel: StreamViewModel = hiltViewModel(key = "tv_stream_apps")
@@ -96,8 +97,8 @@ fun HomeScreen(
     var restoreContent by rememberSaveable { mutableStateOf(false) }
 
     // Check the ViewModel instead of saving a loaded flag which outlives data after process death.
-    LaunchedEffect(section, forYouEnabled) {
-        if (!forYouEnabled) return@LaunchedEffect
+    LaunchedEffect(section, forYouEnabled, tvOnly) {
+        if (!forYouEnabled && !tvOnly) return@LaunchedEffect
         when (section) {
             HomeSection.APPS -> if (appsState ==
                 null
@@ -173,7 +174,7 @@ fun HomeScreen(
 
                         @Suppress("UNCHECKED_CAST")
                         val stash = (state as? ViewState.Success<*>)?.data as? HomeStash
-                        if (!forYouEnabled) {
+                        if (!forYouEnabled && !tvOnly) {
                             TopChartsSection(category, onAppClick)
                         } else {
                             when (state) {

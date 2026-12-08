@@ -65,7 +65,7 @@ class SearchViewModel @Inject constructor(
             when {
                 com.aurora.store.BuildConfig.FLAVOR == "tv" &&
                     com.aurora.store.util.TvAppPolicy.enabled(context) &&
-                    !com.aurora.store.util.TvAppPolicy.accepts(app, playClient) -> false
+                    !com.aurora.store.util.TvAppPolicy.accepts(app, webPlayClient) -> false
                 filter.noAds && app.containsAds -> false
                 filter.isFree && !app.isFree -> false
                 filter.noGMS && app.requiresGMS() -> false

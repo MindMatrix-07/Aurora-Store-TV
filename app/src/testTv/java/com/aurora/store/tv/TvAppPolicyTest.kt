@@ -4,12 +4,30 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 package com.aurora.store.tv
+import com.aurora.gplayapi.model.App
 import com.aurora.gplayapi.model.DeviceSurface
+import com.aurora.gplayapi.web.PlayFormFactor
 import com.aurora.store.util.TvAppPolicy
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 class TvAppPolicyTest {
+    @Test fun tvCatalogIsRequestedOnlyWhenTvModeIsEnabled() {
+        assertEquals(PlayFormFactor.TV, TvAppPolicy.formFactor(true, true))
+        assertEquals(PlayFormFactor.PHONE, TvAppPolicy.formFactor(true, false))
+        assertEquals(PlayFormFactor.PHONE, TvAppPolicy.formFactor(false, true))
+    }
+
+    @Test fun tvCatalogEvidenceDoesNotRequireOptionalDeviceSurfaces() {
+        val tvApp = App(packageName = "test.tv.catalog.app")
+        val phoneApp = App(packageName = "test.phone.catalog.app")
+        assertFalse(TvAppPolicy.isKnownTvApp(tvApp))
+        TvAppPolicy.rememberTvApps(listOf(tvApp))
+        assertTrue(TvAppPolicy.isKnownTvApp(tvApp))
+        assertFalse(TvAppPolicy.isKnownTvApp(phoneApp))
+    }
+
     @Test fun unknownAndPhoneOnlyAreHidden() {
         assertFalse(TvAppPolicy.hasTvSurface(emptyList()))
         assertFalse(TvAppPolicy.hasTvSurface(listOf(DeviceSurface(name = "Phone"))))

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -75,7 +76,7 @@ fun StreamRows(
         remember(streamBundle) {
             streamBundle?.clusters.orEmpty().flatMap { it.apps }.distinctBy { it.packageName }
         }
-    val allowed = com.aurora.store.tv.ui.commons.tvCatalogApps(rawApps)
+    val allowed = com.aurora.store.tv.ui.commons.tvCatalogApps(rawApps, fromTvStream = true)
     val packages = remember(allowed) { allowed.map { it.packageName }.toSet() }
     val clusters =
         remember(streamBundle, packages) {
@@ -182,7 +183,7 @@ fun StreamRows(
 @Composable
 private fun FeaturedApp(app: App, onClick: () -> Unit, actionModifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier.padding(horizontal = 48.dp).fillMaxWidth().height(236.dp)
+        modifier = Modifier.padding(horizontal = 48.dp).fillMaxWidth().height(272.dp)
             .graphicsLayer {
                 shape = RoundedCornerShape(16.dp)
                 clip = true
@@ -203,8 +204,9 @@ private fun FeaturedApp(app: App, onClick: () -> Unit, actionModifier: Modifier 
             )
         )
         Column(
-            modifier = Modifier.align(Alignment.CenterStart).padding(28.dp).widthIn(max = 420.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.align(Alignment.CenterStart).padding(24.dp).widthIn(max = 420.dp)
+                .fillMaxHeight(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
                 stringResource(R.string.tv_featured),
@@ -213,12 +215,18 @@ private fun FeaturedApp(app: App, onClick: () -> Unit, actionModifier: Modifier 
             )
             Text(
                 app.displayName,
+                modifier = Modifier.weight(1f, fill = false),
                 style = MaterialTheme.typography.headlineLarge,
                 color = Color.White,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(app.developerName, color = Color(0xFFCBD0D8))
+            Text(
+                app.developerName,
+                color = Color(0xFFCBD0D8),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             Button(onClick = onClick, modifier = actionModifier) {
                 Text(stringResource(R.string.tv_view_app))
             }
