@@ -53,6 +53,7 @@ import com.aurora.store.module.NoAuth
 import com.aurora.store.util.BsPatch
 import com.aurora.store.util.CertUtil
 import com.aurora.store.util.FrostingVerifier
+import com.aurora.store.util.MissingDownloadVersionException
 import com.aurora.store.util.NotificationUtil
 import com.aurora.store.util.PackageUtil
 import com.aurora.store.util.PathUtil
@@ -435,7 +436,7 @@ class DownloadWorker @AssistedInject constructor(
 
                     else -> {
                         val userMessage = when (exception) {
-                            is com.aurora.store.util.MissingDownloadVersionException -> context.getString(
+                            is MissingDownloadVersionException -> context.getString(
                                 R.string.download_no_compatible_version
                             )
                             is PlayException.AppNotSupported -> context.getString(
