@@ -8,10 +8,17 @@ package com.aurora.store.tv.ui.home
 /** Each loaded section gets a turn before taking another suggestion from the same row. */
 internal fun <T, K> featuredSuggestions(sections: List<List<T>>, key: (T) -> K): List<T> {
     val seen = hashSetOf<K>()
+    val rows = sections.map { it.iterator() }
     return buildList {
-        for (index in 0 until (sections.maxOfOrNull { it.size } ?: 0)) {
-            sections.forEach { section ->
-                section.getOrNull(index)?.let { if (seen.add(key(it))) add(it) }
+        while (rows.any { it.hasNext() }) {
+            rows.forEach { row ->
+                while (row.hasNext()) {
+                    val suggestion = row.next()
+                    if (seen.add(key(suggestion))) {
+                        add(suggestion)
+                        break
+                    }
+                }
             }
         }
     }

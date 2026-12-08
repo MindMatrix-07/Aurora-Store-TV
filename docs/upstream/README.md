@@ -2,13 +2,13 @@
 
 # Aurora Store
 
-Aurora Store enables you to search and download apps from the official Google Play store. You can check app descriptions, screenshots, updates, reviews, and download the APK directly from Google Play to your device. 
+Aurora Store enables you to search and download apps from the official Google Play store. You can check app descriptions, screenshots, updates, reviews, and download the APK directly from Google Play to your device.
 
 To use Aurora Store, log in using Google Play account, when you first open and configure Aurora Store.
 
-Unlike a traditional app store, Aurora Store does not own, license or distribute any apps. All apps, app descriptions, screenshots and other content in Aurora Store are directly accessed, downloaded and/or displayed from Google Play. 
+Unlike a traditional app store, Aurora Store does not own, license or distribute any apps. All apps, app descriptions, screenshots and other content in Aurora Store are directly accessed, downloaded and/or displayed from Google Play.
 
-Aurora Store works exactly like a door or a browser, allowing you to log in to your Google Play account and find the apps from Google Play. 
+Aurora Store works exactly like a door or a browser, allowing you to log in to your Google Play account and find the apps from Google Play.
 
 *_Please note that Aurora Store does not have any approval, sponsorship or authorization from Google, Google Play, any apps downloaded through Aurora Store or any app developers; neither does Aurora Store have any affiliation, cooperation or connection with them._*
 
@@ -27,7 +27,7 @@ Aurora Store works exactly like a door or a browser, allowing you to log in to y
 - Download manager
 - Manual downloads: allows you to download older version of apps, provided
   - The APKs are available with Google
-  - You know the version codes for older versions 
+  - You know the version codes for older versions
 
 ## Limitations
 
@@ -41,7 +41,7 @@ Aurora Store works exactly like a door or a browser, allowing you to log in to y
   - Editor's choice
   - Beta Programs
   - Review Add/Update
-- Token dispenser server is not super reliable, downtimes are expected.  
+- Token dispenser server is not super reliable, downtimes are expected.
 
 ## AI Usage
 

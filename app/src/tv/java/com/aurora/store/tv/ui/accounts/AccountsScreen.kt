@@ -116,14 +116,9 @@ fun AccountsScreen(onBack: () -> Unit, onGoogleLogin: () -> Unit) {
         item(key = "header") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    stringResource(R.string.tv_accounts_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.semantics { heading() }
-                )
                 if (!locked) {
                     ActionIcon(
                         R.drawable.ic_arrow_back,
@@ -132,12 +127,17 @@ fun AccountsScreen(onBack: () -> Unit, onGoogleLogin: () -> Unit) {
                         Modifier.focusRequester(backFocus)
                     )
                 }
+                Text(
+                    stringResource(R.string.tv_accounts_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.semantics { heading() }
+                )
             }
         }
         item(key = "status") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    "Choose the account used to browse and download apps.",
+                    stringResource(R.string.tv_accounts_intro_compact),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 if (state.loading || state.busy) {
@@ -204,7 +204,7 @@ fun AccountsScreen(onBack: () -> Unit, onGoogleLogin: () -> Unit) {
         item(key = "actions") {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
-                    stringResource(R.string.tv_accounts_add_title),
+                    stringResource(R.string.tv_accounts_actions),
                     style = MaterialTheme.typography.titleMedium
                 )
                 FlowRow(

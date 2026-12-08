@@ -24,4 +24,7 @@
     <string name="tv_downloads_empty">Your downloads will appear here</string>
     <string name="tv_screenshots">Screenshots</string>
     <string name="tv_install_count">%1$s downloads</string>
+    <string name="tv_accounts_intro_compact">Choose the account used to browse and download apps.</string>
+    <string name="tv_accounts_actions">Account actions</string>
+    <string name="tv_accounts_available">Available</string>
 </resources>
