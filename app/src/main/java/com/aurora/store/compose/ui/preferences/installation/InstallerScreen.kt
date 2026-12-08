@@ -106,14 +106,6 @@ private fun ScreenContent(
                 .fillMaxSize()
                 .padding(vertical = dimensionResource(R.dimen.spacing_medium))
         ) {
-            if (com.aurora.store.BuildConfig.FLAVOR == "tv") {
-                item {
-                    com.aurora.store.compose.composable.AuroraListItem(
-                        headline = stringResource(R.string.installer_adb_setup),
-                        onClick = { showAdb = true }
-                    )
-                }
-            }
             items(items = availableInstallers, key = { i -> i.id }) { installerInfo ->
                 InstallerListItem(
                     installerInfo = installerInfo,

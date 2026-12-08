@@ -131,8 +131,8 @@ configure<ApplicationExtension> {
         create("tv") {
             dimension = "device"
             applicationIdSuffix = ".tv"
-            versionCode = 82
-            versionNameSuffix = "-tv-dev.6"
+            versionCode = 83
+            versionNameSuffix = "-tv-dev.7"
             buildConfigField("Boolean", "SHOW_ANONYMOUS_LOGIN", "true")
         }
 

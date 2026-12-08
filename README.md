@@ -4,7 +4,9 @@
 
 An experimental Android TV adaptation of [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore), with remote navigation, a dark store layout, app browsing, search, details, downloads, updates, and TV onboarding.
 
-**Development build 6** adds **Built-in ADB (TCP)** under Installation → Installation method. It uses an authorized legacy network-debugging endpoint to stream APKs and split APKs into Android package-manager sessions without opening the system confirmation activity or requiring Shizuku. It cannot enable debugging itself, override package-manager policy, or connect to wireless-pairing/TLS ports. A Jio/STB device test is still required.
+**Development build 7** puts Settings before the account avatar, uses consistent 24 dp settings icons, and opens ADB setup only when selecting its installer row. The ADB dialog scrolls on short displays so both fields remain accessible.
+
+Development build 6 adds **Built-in ADB (TCP)** under Installation → Installation method. It uses an authorized legacy network-debugging endpoint to stream APKs and split APKs into Android package-manager sessions without opening the system confirmation activity or requiring Shizuku. It cannot enable debugging itself, override package-manager policy, or connect to wireless-pairing/TLS ports. A Jio/STB device test is still required.
 
 Development build 5 adds a profile avatar and gear button, icons in Settings and details navigation, scrolling details controls, a compact ratings row, and a rotating featured area with fades. The rotation pauses while focused, off-screen or backgrounded. Security includes an opt-in TV-only catalog filter: unconfirmed compatibility is hidden. About credits Mindmatrix-07 and links this fork. Device testing is still required for scroll frame rates, focus and compatibility coverage.
 

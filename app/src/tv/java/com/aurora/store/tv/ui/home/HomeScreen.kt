@@ -245,6 +245,13 @@ internal fun HomeTopNavigation(
                 )
             ) { Text(stringResource(item.title)) }
         }
+        ActionIcon(
+            R.drawable.ic_menu_settings,
+            stringResource(R.string.title_settings),
+            onSettings,
+            Modifier.focusRequester(settingsFocus)
+                .onFocusChanged { if (it.isFocused) onHeaderFocus("settings") }
+        )
         androidx.compose.material3.IconButton(
             onClick = onAccounts,
             modifier = Modifier.tvFocusOutline()
@@ -267,13 +274,6 @@ internal fun HomeTopNavigation(
                 )
             }
         }
-        ActionIcon(
-            R.drawable.ic_menu_settings,
-            stringResource(R.string.title_settings),
-            onSettings,
-            Modifier.focusRequester(settingsFocus)
-                .onFocusChanged { if (it.isFocused) onHeaderFocus("settings") }
-        )
     }
 }
 

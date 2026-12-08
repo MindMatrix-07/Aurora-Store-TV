@@ -7,7 +7,11 @@
 package com.aurora.store.compose.ui.preferences.installation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -19,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -50,13 +55,23 @@ internal fun AdbSetupDialog(onDismiss: () -> Unit, onConfigured: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text("Built-in ADB (TCP)") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 Text(
                     "Enable network debugging on this STB and approve Aurora’s ADB key. The default address connects to this box. This does not enable debugging automatically and does not use Shizuku. Wireless pairing/TLS endpoints are not supported."
                 )
-                OutlinedTextField(host, {
-                    host = it
-                }, label = { Text("STB address") }, singleLine = true, enabled = !busy)
+                OutlinedTextField(
+                    host,
+                    {
+                        host = it
+                    },
+                    label = { Text("STB address") },
+                    singleLine = true,
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                )
                 OutlinedTextField(
                     port,
                     {
@@ -65,6 +80,7 @@ internal fun AdbSetupDialog(onDismiss: () -> Unit, onConfigured: () -> Unit) {
                     label = { Text("ADB TCP port") },
                     singleLine = true,
                     enabled = !busy,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
                 if (busy) Text("Connecting… Accept the authorization prompt on the STB if shown.")

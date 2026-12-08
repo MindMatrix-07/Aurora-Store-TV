@@ -103,8 +103,6 @@ class HomeTopNavigationTest {
             .performKeyInput { pressKey(Key.DirectionRight) }
         tab(HomeSection.UPDATES).assertIsDisplayed().assertIsFocused()
             .performKeyInput { pressKey(Key.DirectionRight) }
-        composeRule.onNodeWithContentDescription(context.getString(R.string.tv_settings_accounts))
-            .assertIsFocused().performKeyInput { pressKey(Key.DirectionRight) }
         settings().assertIsDisplayed().assertIsFocused()
         assertSelected(HomeSection.APPS)
         assertCallbacks()
@@ -117,8 +115,6 @@ class HomeTopNavigationTest {
         assertSelected(HomeSection.APPS)
         assertCallbacks(settingsCount = 1)
         settings().assertIsFocused().performKeyInput { pressKey(Key.DirectionLeft) }
-        composeRule.onNodeWithContentDescription(context.getString(R.string.tv_settings_accounts))
-            .assertIsFocused().performKeyInput { pressKey(Key.DirectionLeft) }
         tab(HomeSection.UPDATES).assertIsFocused()
         assertCallbacks(settingsCount = 1)
     }

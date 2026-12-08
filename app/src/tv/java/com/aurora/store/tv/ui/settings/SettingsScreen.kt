@@ -7,6 +7,7 @@
 package com.aurora.store.tv.ui.settings
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
@@ -14,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.aurora.store.R
 import com.aurora.store.compose.composable.tvFocusOutline
 import com.aurora.store.compose.navigation.Destination
@@ -30,21 +32,39 @@ fun SettingsScreen(
         item {
             ListItem(
                 modifier = Modifier.tvFocusOutline().clickable(onClick = onDownloads),
-                leadingContent = { Icon(painterResource(R.drawable.ic_download_manager), null) },
+                leadingContent = {
+                    Icon(
+                        painterResource(R.drawable.ic_download_manager),
+                        null,
+                        modifier = Modifier.size(24.dp)
+                    )
+                },
                 headlineContent = { Text(stringResource(R.string.action_filter_downloads)) }
             )
         }
         item {
             ListItem(
                 modifier = Modifier.tvFocusOutline().clickable(onClick = onAccounts),
-                leadingContent = { Icon(painterResource(R.drawable.ic_account), null) },
+                leadingContent = {
+                    Icon(
+                        painterResource(R.drawable.ic_account),
+                        null,
+                        modifier = Modifier.size(24.dp)
+                    )
+                },
                 headlineContent = { Text(stringResource(R.string.tv_settings_accounts)) }
             )
         }
         item {
             ListItem(
                 modifier = Modifier.tvFocusOutline().clickable(onClick = onAbout),
-                leadingContent = { Icon(painterResource(R.drawable.ic_about), null) },
+                leadingContent = {
+                    Icon(
+                        painterResource(R.drawable.ic_menu_about),
+                        null,
+                        modifier = Modifier.size(24.dp)
+                    )
+                },
                 headlineContent = { Text(stringResource(R.string.tv_settings_about)) }
             )
         }

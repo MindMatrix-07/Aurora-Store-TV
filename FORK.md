@@ -291,8 +291,7 @@ checksum validation and serialized install sessions. Split APKs and required
 shared-library APK sessions are supported. Cancellation closes the active
 connection and attempts to abandon any uncommitted session.
 
-Configure under Settings → Installation → Installation method → Configure
-built-in ADB. The default is `127.0.0.1:5555`, connecting to the current box.
+Configure under Settings → Installation → Installation method → Built-in ADB (TCP). The default is `127.0.0.1:5555`, connecting to the current box.
 Only loopback or an address assigned to the current STB is accepted; this is
 a local installer, not a remote-device manager. Use the actual port exposed by
 the STB. Enable network debugging using the
@@ -313,3 +312,12 @@ reproduced here. Shizuku succeeding as shell is evidence that a direct ADB shell
 installer may work on that box, not a guarantee for all STBs. RSA challenge and
 binary-stream protocol tests use a local simulated daemon. Live authorization,
 installation, reboot, cancellation and firmware policy need STB verification.
+
+## Development build 7 (2026-12-08)
+
+Version code 83, `-tv-dev.7`. Home navigation places the gear before the account
+avatar. Settings uses 24 dp leading icons and the monochrome About glyph,
+replacing an illustration whose 200 dp intrinsic size and tint produced a large
+solid circle. ADB setup opens from the Built-in ADB installer row; the redundant
+configuration entry is removed. The setup dialog has scrolling content and
+minimum field heights so short displays do not collapse the port input.
