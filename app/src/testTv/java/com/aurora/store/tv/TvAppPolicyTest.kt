@@ -25,6 +25,8 @@ class TvAppPolicyTest {
         assertFalse(TvAppPolicy.isKnownTvApp(tvApp))
         TvAppPolicy.rememberTvApps(listOf(tvApp))
         assertTrue(TvAppPolicy.isKnownTvApp(tvApp))
+        assertTrue(tvApp.packageName in TvAppPolicy.knownTvPackages.value)
+        assertFalse(phoneApp.packageName in TvAppPolicy.knownTvPackages.value)
         assertFalse(TvAppPolicy.isKnownTvApp(phoneApp))
     }
 

@@ -10,14 +10,17 @@ import com.aurora.gplayapi.model.App
 import com.aurora.gplayapi.model.ContentType
 import com.aurora.gplayapi.web.PlayFormFactor
 import com.aurora.gplayapi.web.WebPlayClient
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 object TvAppPolicy {
     const val KEY = "TV_APPS_ONLY"
-    private val tvPackages = java.util.Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
+    private val tvPackages = MutableStateFlow<Set<String>>(emptySet())
+    val knownTvPackages = tvPackages.asStateFlow()
     private val catalogLock = Mutex()
     private var refreshAfter = 0L
 
@@ -28,10 +31,11 @@ object TvAppPolicy {
 
     // Only call for results returned by a TV-form-factor stream, never phone search results.
     fun rememberTvApps(apps: List<App>) {
-        tvPackages.addAll(apps.map { it.packageName }.filter { it.isNotBlank() })
+        val packages = apps.map { it.packageName }.filter { it.isNotBlank() }
+        tvPackages.update { it + packages }
     }
 
-    fun isKnownTvApp(app: App): Boolean = app.packageName in tvPackages || hasTvSurface(app)
+    fun isKnownTvApp(app: App): Boolean = app.packageName in tvPackages.value || hasTvSurface(app)
 
     fun hasTvSurface(app: App): Boolean = hasTvSurface(app.deviceSurfaces)
     fun hasTvSurface(surfaces: List<com.aurora.gplayapi.model.DeviceSurface>): Boolean =

@@ -27,4 +27,6 @@
     <string name="tv_accounts_intro_compact">Choose the account used to browse and download apps.</string>
     <string name="tv_accounts_actions">Account actions</string>
     <string name="tv_accounts_available">Available</string>
+    <string name="tv_app_badge" translatable="false">TV</string>
+    <string name="tv_app_badge_description">Android TV version</string>
 </resources>

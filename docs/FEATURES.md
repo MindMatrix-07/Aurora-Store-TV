@@ -14,6 +14,7 @@ This guide describes the implemented TV interface and the upstream capabilities 
 - Fading transitions, paused rotation during featured-action focus and when the page is inactive/offscreen.
 - Reserved two-line featured titles, consistent publisher/action positioning and accommodation for larger fonts.
 - App-focus restoration when returning from details.
+- Compact TV badges beside app names in cards/search, featured suggestions and details when TV catalog, surface metadata or a successful TV-profile retry identifies TV availability. Badges update when new evidence arrives; phone-only names are not tagged based on the selected mode.
 - General catalog and TV-only catalog with separate cached stream state and fixed request form factors.
 - TV-only switching within the running app; no forced process restart for this preference.
 - Top-chart alternative when For You is disabled in general mode; TV-only mode uses the TV feed.
@@ -37,7 +38,7 @@ This guide describes the implemented TV interface and the upstream capabilities 
 - Install, update, cancel, open and install-state feedback.
 - Back/download icon actions that scroll with the details content.
 - Storage-availability warnings and supported update permission/tracker review prompts.
-- Copyable installation failure details.
+- Copyable installation failure details. Missing-version reports include the package, catalog mode, attempted metadata restrictions, real ABIs and Android API level, without account identifiers or credentials.
 - Missing download-version metadata is re-fetched before delivery; unresolved version zero is rejected with an explanatory error. Explicit positive version selections are preserved.
 
 ## Downloads and updates
@@ -47,7 +48,7 @@ This guide describes the implemented TV interface and the upstream capabilities 
 - Entry points back to app details.
 - APK and split-package delivery with the existing Aurora verification/installation pipeline.
 - Download profiles retain the device operating system's supported ABI list and Android API level, including when a spoof is selected. A 64-bit chipset running a 32-bit OS is treated as a 32-bit device.
-- Free apps refused as device-incompatible with missing version metadata receive one account-free compatibility retry matched to the real ABI and Android version. General mode uses a mobile profile; TV-only mode uses a TV profile, including when the store runs on a phone. The package name and selected browsing profile stay unchanged; explicit app/account bindings do not use this retry. This does not override paid-app, country or account restrictions, and a mobile app may require touch input.
+- Free apps refused as device-incompatible with missing version metadata receive bounded account-free compatibility retries matched to the real ABI and Android version. General mode tries a mobile profile followed by a TV profile if the same package is still explicitly device-incompatible; TV-only mode tries only a TV profile, including when the store runs on a phone. The package name and selected browsing profile stay unchanged; explicit app/account bindings do not use this retry. This does not override paid-app, country or account restrictions, and a mobile app may require touch input.
 - Individual and bulk update actions, update checks, cancellation and ignored-update management.
 - Automatic update mode/frequency and network, charging, battery or idle restrictions offered by the upstream settings.
 - Installer-source filtering, alternative-source filtering and extended update visibility.

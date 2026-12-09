@@ -6,7 +6,7 @@ package com.aurora.store.util
 
 import com.aurora.gplayapi.model.App
 
-class MissingDownloadVersionException : IllegalStateException()
+class MissingDownloadVersionException(report: String? = null) : IllegalStateException(report)
 
 /** Never submit a placeholder version to delivery, or invent a version from a web listing. */
 suspend fun resolveDownloadApp(app: App, fetch: suspend (String) -> App): App {

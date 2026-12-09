@@ -118,11 +118,10 @@ fun AppCard(app: App, onClick: () -> Unit, modifier: Modifier = Modifier) {
                 )
 
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = app.displayName,
+                    AppTitle(
+                        app = app,
                         color = Color.White,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.titleSmall
                     )
                     Text(

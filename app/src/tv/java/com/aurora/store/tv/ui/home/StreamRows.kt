@@ -58,6 +58,7 @@ import com.aurora.gplayapi.model.StreamBundle
 import com.aurora.gplayapi.model.StreamCluster
 import com.aurora.store.R
 import com.aurora.store.tv.ui.commons.AppCard
+import com.aurora.store.tv.ui.commons.AppTitle
 import com.aurora.store.tv.ui.commons.Button
 import kotlinx.coroutines.android.awaitFrame
 import kotlinx.coroutines.delay
@@ -224,13 +225,12 @@ internal fun FeaturedApp(app: App, onClick: () -> Unit, actionModifier: Modifier
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.labelLarge
             )
-            Text(
-                app.displayName,
+            AppTitle(
+                app,
                 style = MaterialTheme.typography.headlineLarge,
                 color = Color.White,
                 maxLines = 2,
-                minLines = 2,
-                overflow = TextOverflow.Ellipsis
+                minLines = 2
             )
             Text(
                 app.developerName,

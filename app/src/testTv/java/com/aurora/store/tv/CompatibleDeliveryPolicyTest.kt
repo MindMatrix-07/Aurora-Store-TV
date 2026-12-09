@@ -7,11 +7,17 @@ package com.aurora.store.tv
 import com.aurora.gplayapi.model.App
 import com.aurora.gplayapi.model.AppSource
 import com.aurora.store.data.providers.CompatibleDeliveryResolver
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CompatibleDeliveryPolicyTest {
+    @Test fun generalModeCanResolveEitherVariantButTvOnlyNeverTriesAMobileProfile() {
+        assertEquals(listOf(false, true), CompatibleDeliveryResolver.candidateModes(false))
+        assertEquals(listOf(true), CompatibleDeliveryResolver.candidateModes(true))
+    }
+
     private val incompatible = App(
         packageName = "example.app",
         source = AppSource.GET_ITEMS,

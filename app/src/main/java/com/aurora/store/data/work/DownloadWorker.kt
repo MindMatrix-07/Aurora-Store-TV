@@ -201,6 +201,7 @@ class DownloadWorker @AssistedInject constructor(
             val allowCompatibility = BuildConfig.FLAVOR == "tv" &&
                 deliveryClient === noAuthPlayClient
             var resolvedMetadata: App? = null
+            var compatibilityReport: String? = null
             if (download.fileList.isEmpty() && (download.versionCode <= 0 || allowCompatibility)) {
                 try {
                     val result = compatibleDeliveryResolver.resolve(
@@ -210,6 +211,8 @@ class DownloadWorker @AssistedInject constructor(
                         tvOnly = TvAppPolicy.enabled(context)
                     )
                     resolvedMetadata = result.app
+                    val runtime = compatibleDeliveryResolver.runtimeSummary()
+                    compatibilityReport = "${result.report}\n$runtime"
                     deliveryClient = result.client
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -219,6 +222,9 @@ class DownloadWorker @AssistedInject constructor(
                 }
             }
             if (download.versionCode <= 0) {
+                if (resolvedMetadata?.versionCode?.let { it <= 0 } == true) {
+                    throw MissingDownloadVersionException(compatibilityReport)
+                }
                 val metadata = com.aurora.store.util.resolveDownloadApp(
                     com.aurora.gplayapi.model.App(packageName = download.packageName)
                 ) { resolvedMetadata ?: deliveryClient.apps.details(it) }

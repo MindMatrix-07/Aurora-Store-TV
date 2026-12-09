@@ -43,7 +43,7 @@ Screenshots show the TV interface; labels and layouts may evolve between release
 | **Discovery** | Browse Apps and Games, scroll horizontal rows, load more results, and watch featured suggestions fade between unique apps from all loaded sections. Rotation pauses while the featured action is focused or the page is inactive. |
 | **TV-only catalog** | Switch to Play’s TV feed under Security. TV and general catalogs keep separate state, and the setting applies without restarting the app. |
 | **Search** | Search by app name, keyword or exact package name, with suggestions, paged results and D-pad navigation between the field and results. |
-| **App details** | View version information, available size/date/download metadata, pricing and ads labels, changelog, expandable description, screenshots, ratings and reviews. Availability depends on the listing. |
+| **App details** | See a TV badge for identified TV apps, version information, available size/date/download metadata, pricing and ads labels, changelog, expandable description, screenshots, ratings and reviews. Availability depends on the listing. |
 | **Installation** | Choose the session installer, built-in ADB TCP, Shizuku, root or other supported upstream integrations, depending on device capabilities. APK and split-package handling are retained. |
 | **Downloads** | Real device ABI/Android-version reporting and catalog-matched compatibility retries for eligible free apps. Track progress and status, cancel active work, retry failed/cancelled downloads, install ready downloads and open their app details. |
 | **Updates** | Check for updates, update individual apps or all eligible apps, cancel queued work, review permission/tracker changes where available, and manage ignored updates. |

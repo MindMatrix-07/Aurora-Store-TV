@@ -37,7 +37,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.text.HtmlCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -61,6 +60,7 @@ import com.aurora.store.data.model.DownloadStatus
 import com.aurora.store.data.model.StorageRequirement
 import com.aurora.store.data.model.resolveTrackers
 import com.aurora.store.tv.ui.commons.ActionIcon
+import com.aurora.store.tv.ui.commons.AppTitle
 import com.aurora.store.tv.ui.commons.Button
 import com.aurora.store.tv.ui.commons.StoreLogo
 import com.aurora.store.tv.ui.downloads.DownloadProgress
@@ -240,11 +240,10 @@ fun AppDetailsScreen(
                                 modifier = Modifier.weight(1f),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text(
-                                    loadedApp.displayName,
+                                AppTitle(
+                                    loadedApp,
                                     style = MaterialTheme.typography.headlineMedium,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
+                                    maxLines = 2
                                 )
                                 if (loadedApp.developerName.isNotBlank()) {
                                     Text(

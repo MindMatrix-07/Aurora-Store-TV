@@ -20,6 +20,45 @@ import org.junit.Test
 
 /** Opt-in, account-free metadata comparison; never downloads APKs or uses saved user accounts. */
 class DownloadCompatibilityLiveTest {
+    @Test fun productionResolverDeliversBothSpotifyPackagesInGeneralMode() = runBlocking {
+        assumeTrue(System.getenv("AURORA_COMPATIBILITY_LIVE") == "1")
+        val http = OkHttpClient.Builder().callTimeout(35, TimeUnit.SECONDS).build()
+        try {
+            val engine = OkHttpEngine(http)
+            for (runtime in listOf(DeviceRegistry.default, DeviceRegistry.byId("bravia_vu2")!!)) {
+                fun client(tv: Boolean): PlayClient? = DeviceCompatibilityProfile.forCatalog(
+                    runtime.toProperties(),
+                    tv
+                )?.let { PlayClient(engine, DefaultPlaySessions(engine, it, Locale.US)) }
+                val current = PlayClient(engine, DefaultPlaySessions(engine, runtime, Locale.US))
+                for (pkg in listOf("com.spotify.music", "com.spotify.tv.android")) {
+                    val result = CompatibleDeliveryResolver.resolveUsing(
+                        pkg,
+                        current,
+                        true,
+                        false,
+                        ::client
+                    )
+                    assertTrue(
+                        "Resolved $pkg on ${runtime.id}: ${result.report}",
+                        result.app.versionCode > 0
+                    )
+                    assertTrue("Package must not change", result.app.packageName == pkg)
+                    val files = result.client.delivery.resolve(
+                        pkg,
+                        result.app.versionCode,
+                        result.app.offerType
+                    )
+                    assertTrue("Resolved files for $pkg", files.isNotEmpty())
+                    println("GENERAL ${runtime.id}: ${result.report}; deliveryFiles=${files.size}")
+                }
+            }
+        } finally {
+            http.dispatcher.executorService.shutdown()
+            http.connectionPool.evictAll()
+        }
+    }
+
     @Test fun compareSpotifyTvDeliveryOnPhoneAndTvProfiles() = runBlocking {
         assumeTrue(System.getenv("AURORA_COMPATIBILITY_LIVE") == "1")
         val http = OkHttpClient.Builder().callTimeout(35, TimeUnit.SECONDS).build()
