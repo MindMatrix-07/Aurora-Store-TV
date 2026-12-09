@@ -1,3 +1,10 @@
+Aurora Store TV : v1.0.11 (95)
+• Request fresh Play delivery responses for device-specific APK selection
+• Reject explicitly named native splits unsupported by the device OS
+• Replace incompatible native split files when retrying failed downloads
+• Verify Into the Dead v3924 delivery through the ARMv7/API 30 retry path
+• Six targeted checks passed; physical installation and gameplay unverified
+
 Changelog : v4.8.5 (77)
 • Smaller updates via Play binary patches
 • Updates show release date, version change and patch size

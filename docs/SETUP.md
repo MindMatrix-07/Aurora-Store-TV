@@ -133,3 +133,14 @@ Profiles alter the identity/features reported to Play. This TV build retains the
 ## AppNotSupported with a positive version
 
 A message such as **Version 3924 is not available** from `AnonymousDeliveryApi.resolve` is a Play delivery refusal before APK download; it is not Android's package installer reporting an ABI mismatch. Version 1.0.10 adds bounded matched-profile retries for eligible free, unbound downloads in this path, retaining the exact requested version, package, real ABI/API and installation certificate/patch inputs. Paid, country, SDK or explicitly bound-account restrictions are not overridden. If every eligible profile refuses that exact version, the download still fails; copied details now include the attempted profile results. No successful Into the Dead installation is claimed.
+
+Version **1.0.11** forces fresh delivery responses to avoid receiving a split for a different device architecture. It checks explicitly named native splits against the operating system's supported ABIs before download and installation. Retrying replaces incompatible split files left by an earlier failed download. Universal APK contents are not inspected by this filename check.
+
+To retry a failed download:
+
+1. Install `Aurora-Store-TV-1.0.11.apk` over your existing Aurora Store TV installation. Keep your app data and accounts.
+2. For Into the Dead, turn **Settings → Security → Show Android TV apps only** off so the matching mobile profile can be tried. The game is not available to the tested TV profile.
+3. Open **Downloads** and retry the failed item. If the old item still fails, remove that failed download and start again from the app details page.
+4. Leave your preferred installer selected. Built-in ADB still requires an available, authorized debugging connection; changing the delivery profile does not configure it.
+
+The targeted live check for Into the Dead version 3924 passed with an ARMv7/Android API 30 profile, returning `base.apk` and `config.armeabi_v7a.apk`, including after an ARM64 request. Five focused offline checks also passed. Installation, gameplay and availability on every device/account are not verified by these checks.

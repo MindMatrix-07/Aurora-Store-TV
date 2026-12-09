@@ -79,6 +79,71 @@ class CompatibleDeliveryResolver @Inject constructor(
             }
             return Result(native, client, report.toString())
         }
+        /** Production delivery retry core, also exercised by opt-in live regression checks. */
+        internal suspend fun resolveDeliveryUsing(
+            packageName: String,
+            versionCode: Long,
+            client: PlayClient,
+            allowCompatibility: Boolean,
+            tvOnly: Boolean,
+            runtime: String,
+            createClient: (Boolean) -> PlayClient?,
+            deliver: suspend (PlayClient) -> List<AppFile>
+        ): Files {
+            val original = try {
+                return Files(deliver(client), client)
+            } catch (refused: PlayException.AppNotSupported) {
+                refused
+            }
+            val report = StringBuilder(
+                "package=$packageName; requestedVersion=$versionCode; catalog=${if (tvOnly) "TV" else "general"}; retry=$allowCompatibility\n${runtime}"
+            )
+            fun record(label: String, app: App) {
+                report.append("\n$label: version=${app.versionCode}, restriction=${app.restrictionCode}, source=${app.source}, free=${app.isFree}")
+            }
+            fun eligible(app: App): Boolean = app.packageName == packageName && app.isFree &&
+                app.source == AppSource.GET_ITEMS && app.restrictionCode in setOf(1, 6)
+            try {
+                if (allowCompatibility && versionCode > 0 && original.code in setOf(2, 9)) {
+                    val current = client.apps.details(packageName)
+                    record("current", current)
+                    if (eligible(current)) {
+                        for (tv in candidateModes(tvOnly)) {
+                            val label = if (tv) "TV" else "mobile"
+                            val candidate = createClient(tv)
+                            if (candidate == null || candidate === client) continue
+                            val metadata = candidate.apps.details(packageName)
+                            record(label, metadata)
+                            if (eligible(metadata) && metadata.restrictionCode == 1 && metadata.versionCode > 0) {
+                                try {
+                                    // The callback retains the caller's version, certificate and patch parameters.
+                                    val files = deliver(candidate)
+                                    if (tv) TvAppPolicy.rememberTvApps(listOf(metadata))
+                                    return Files(files, candidate)
+                                } catch (refused: PlayException.AppNotSupported) {
+                                    report.append("\n$label delivery: AppNotSupported(${refused.code})")
+                                }
+                            } else if (!eligible(metadata) || metadata.restrictionCode != 6) {
+                                break
+                            }
+                        }
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                report.append("\nRetry stopped: ${error.javaClass.simpleName}")
+                if (error is PlayException.RequiresAccount || error is PlayException.AppNotPurchased ||
+                    error is PlayException.Unauthorized
+                ) {
+                    error.addSuppressed(IllegalStateException(report.toString()))
+                    throw error
+                }
+                // Preserve the initial refusal for inconclusive retries; never log signed URLs.
+            }
+            original.addSuppressed(IllegalStateException(report.toString()))
+            throw original
+        }
     }
 
     data class Result(
@@ -120,60 +185,15 @@ class CompatibleDeliveryResolver @Inject constructor(
         allowCompatibility: Boolean,
         tvOnly: Boolean,
         deliver: suspend (PlayClient) -> List<AppFile>
-    ): Files {
-        val original = try {
-            return Files(deliver(client), client)
-        } catch (refused: PlayException.AppNotSupported) {
-            refused
+    ): Files = resolveDeliveryUsing(
+        packageName, versionCode, client, allowCompatibility, tvOnly,
+        runtimeSummary(), ::compatibleClient
+    ) { candidate ->
+        deliver(candidate).also { files ->
+            com.aurora.store.util.DeliveryAbi.requireCompatible(
+                files.map { it.name }, android.os.Build.SUPPORTED_ABIS.toList()
+            )
         }
-        val report = StringBuilder(
-            "package=$packageName; requestedVersion=$versionCode; catalog=${if (tvOnly) "TV" else "general"}; retry=$allowCompatibility\n${runtimeSummary()}"
-        )
-        fun record(label: String, app: App) {
-            report.append("\n$label: version=${app.versionCode}, restriction=${app.restrictionCode}, source=${app.source}, free=${app.isFree}")
-        }
-        fun eligible(app: App): Boolean = app.packageName == packageName && app.isFree &&
-            app.source == AppSource.GET_ITEMS && app.restrictionCode in setOf(1, 6)
-        try {
-            if (allowCompatibility && versionCode > 0 && original.code in setOf(2, 9)) {
-                val current = client.apps.details(packageName)
-                record("current", current)
-                if (eligible(current)) {
-                    for (tv in candidateModes(tvOnly)) {
-                        val label = if (tv) "TV" else "mobile"
-                        val candidate = compatibleClient(tv)
-                        if (candidate == null || candidate === client) continue
-                        val metadata = candidate.apps.details(packageName)
-                        record(label, metadata)
-                        if (eligible(metadata) && metadata.restrictionCode == 1 && metadata.versionCode > 0) {
-                            try {
-                                // The callback retains the caller's version, certificate and patch parameters.
-                                val files = deliver(candidate)
-                                if (tv) TvAppPolicy.rememberTvApps(listOf(metadata))
-                                return Files(files, candidate)
-                            } catch (refused: PlayException.AppNotSupported) {
-                                report.append("\n$label delivery: AppNotSupported(${refused.code})")
-                            }
-                        } else if (!eligible(metadata) || metadata.restrictionCode != 6) {
-                            break
-                        }
-                    }
-                }
-            }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            report.append("\nRetry stopped: ${error.javaClass.simpleName}")
-            if (error is PlayException.RequiresAccount || error is PlayException.AppNotPurchased ||
-                error is PlayException.Unauthorized
-            ) {
-                error.addSuppressed(IllegalStateException(report.toString()))
-                throw error
-            }
-            // Preserve the initial refusal for inconclusive retries; never log signed URLs.
-        }
-        original.addSuppressed(IllegalStateException(report.toString()))
-        throw original
     }
 
     suspend fun resolve(

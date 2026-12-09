@@ -235,6 +235,16 @@ class DownloadWorker @AssistedInject constructor(
                 )
                 downloadDao.insert(download)
             }
+            val supportedAbis = android.os.Build.SUPPORTED_ABIS.toList()
+            if (!com.aurora.store.util.DeliveryAbi.compatible(download.fileList.map { it.name }, supportedAbis)) {
+                download.fileList = emptyList()
+            }
+            // Old failed deliveries may have left an incompatible split beside a valid base.
+            PathUtil.getAppDownloadDir(context, download.packageName, download.versionCode)
+                .listFiles()?.filter { file ->
+                    file.isFile && file.name.endsWith(".apk") &&
+                        !com.aurora.store.util.DeliveryAbi.compatible(listOf(file.name), supportedAbis)
+                }?.forEach { file -> check(file.delete()) { "Could not replace incompatible APK split" } }
             download.fileList = download.fileList.ifEmpty {
                 resolveFiles(download.packageName, download.versionCode, download.offerType)
             }
@@ -588,7 +598,11 @@ class DownloadWorker @AssistedInject constructor(
             patchFormats = listOf(PatchFormat.GZIPPED_BSDIFF),
             installedDerivedApkId = base?.derivedApkId,
             installedFrostingId = base?.frostingId
-        )
+        ).also { files ->
+            com.aurora.store.util.DeliveryAbi.requireCompatible(
+                files.map { it.name }, android.os.Build.SUPPORTED_ABIS.toList()
+            )
+        }
 
         suspend fun resolveWithCompatibility(client: PlayClient): List<AppFile> {
             val allow = BuildConfig.FLAVOR == "tv" && client !== playClient &&

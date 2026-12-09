@@ -124,7 +124,10 @@ data class Download(
         )
     }
 
-    fun canInstall(context: Context): Boolean = isSuccessful && hasDownloadedFiles(context)
+    fun canInstall(context: Context): Boolean = isSuccessful && hasDownloadedFiles(context) &&
+        com.aurora.store.util.DeliveryAbi.compatible(
+            fileList.map { it.name }, android.os.Build.SUPPORTED_ABIS.toList()
+        )
 
     fun hasDownloadedFiles(context: Context): Boolean {
         val dir = PathUtil.getAppDownloadDir(context, packageName, versionCode)

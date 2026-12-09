@@ -13,6 +13,7 @@ import com.aurora.gplayapi.session.DefaultPlaySessions
 import com.aurora.gplayapi.session.PlaySessions
 import com.aurora.gplayapi.web.WebPlayClient
 import com.aurora.store.data.providers.AuroraAuthSessionSource
+import com.aurora.store.data.providers.FreshDeliveryHttpEngine
 import com.aurora.store.data.providers.SpoofProvider
 import dagger.Module
 import dagger.Provides
@@ -31,7 +32,8 @@ object PlayClientModule {
 
     @Singleton
     @Provides
-    fun providesPlayHttpEngine(okHttpClient: OkHttpClient): HttpEngine = OkHttpEngine(okHttpClient)
+    fun providesPlayHttpEngine(okHttpClient: OkHttpClient): HttpEngine =
+        FreshDeliveryHttpEngine(OkHttpEngine(okHttpClient))
 
     /**
      * `device`/`locale` are suppliers, not fixed values: [SpoofProvider] can change under a
