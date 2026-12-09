@@ -46,6 +46,8 @@ This guide describes the implemented TV interface and the upstream capabilities 
 - Progress, status and app/package identification; cancellation, retry and installation of ready files.
 - Entry points back to app details.
 - APK and split-package delivery with the existing Aurora verification/installation pipeline.
+- Download profiles retain the device operating system's supported ABI list and Android API level, including when a spoof is selected. A 64-bit chipset running a 32-bit OS is treated as a 32-bit device.
+- In the general catalog, free apps refused as device-incompatible with missing version metadata receive one account-free mobile-profile retry matched to the real ABI and Android version. The selected browsing profile stays unchanged; TV-only mode and explicit app/account bindings do not use this retry. This does not override paid-app, country or account restrictions, and a mobile app may require touch input.
 - Individual and bulk update actions, update checks, cancellation and ignored-update management.
 - Automatic update mode/frequency and network, charging, battery or idle restrictions offered by the upstream settings.
 - Installer-source filtering, alternative-source filtering and extended update visibility.

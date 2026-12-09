@@ -74,6 +74,12 @@ class SpoofProvider @Inject constructor(
                 nativeDeviceProperties
             }
             setVendingVersion(currentProperties)
+            if (com.aurora.store.BuildConfig.FLAVOR == "tv") {
+                return com.aurora.store.util.DeviceCompatibilityProfile.nativeRuntime(
+                    currentProperties,
+                    nativeDeviceProperties
+                )
+            }
             return currentProperties
         }
 
@@ -179,7 +185,18 @@ class SpoofProvider @Inject constructor(
                 removeSpoofDeviceProperties()
                 context.toast(R.string.toast_spoof_device_invalid)
             }
-            DeviceRegistry.default
+            val native = nativeDeviceProperties
+            runCatching { DeviceRegistry.parse("native", native) }.getOrElse {
+                val fallback = if (com.aurora.store.BuildConfig.FLAVOR == "tv") {
+                    com.aurora.store.util.DeviceCompatibilityProfile.nativeRuntime(
+                        DeviceRegistry.default.toProperties(),
+                        native
+                    )
+                } else {
+                    DeviceRegistry.default.toProperties()
+                }
+                DeviceRegistry.parse("native-compatible", fallback)
+            }
         }
     }
 

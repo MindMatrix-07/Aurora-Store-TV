@@ -31,11 +31,13 @@ import com.aurora.gplayapi.PlayClient
 import com.aurora.gplayapi.PlayException
 import com.aurora.gplayapi.android.AndroidLogger
 import com.aurora.gplayapi.android.InstalledPatchBase
+import com.aurora.gplayapi.model.App
 import com.aurora.gplayapi.model.AppFile
 import com.aurora.gplayapi.model.PatchFormat
 import com.aurora.gplayapi.net.HttpEngine
 import com.aurora.gplayapi.session.PlaySessions
 import com.aurora.store.AuroraApp
+import com.aurora.store.BuildConfig
 import com.aurora.store.R
 import com.aurora.store.data.AccountRepository
 import com.aurora.store.data.event.InstallerEvent
@@ -46,6 +48,7 @@ import com.aurora.store.data.model.DownloadInfo
 import com.aurora.store.data.model.DownloadStatus
 import com.aurora.store.data.model.DownloadStatus.Companion.installerStates
 import com.aurora.store.data.providers.AuthProvider
+import com.aurora.store.data.providers.CompatibleDeliveryResolver
 import com.aurora.store.data.providers.GoogleAccountTokenProvider
 import com.aurora.store.data.room.download.Download
 import com.aurora.store.data.room.download.DownloadDao
@@ -59,6 +62,7 @@ import com.aurora.store.util.PackageUtil
 import com.aurora.store.util.PathUtil
 import com.aurora.store.util.Preferences
 import com.aurora.store.util.Preferences.PREFERENCE_NOTIFICATION_PROGRESS
+import com.aurora.store.util.TvAppPolicy
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.io.File
@@ -99,6 +103,7 @@ class DownloadWorker @AssistedInject constructor(
     private val playClient: PlayClient,
     @NoAuth private val noAuthPlayClient: PlayClient,
     private val accountRepository: AccountRepository,
+    private val compatibleDeliveryResolver: CompatibleDeliveryResolver,
     @Assisted private val context: Context,
     @Assisted workerParams: WorkerParameters
 ) : AuthWorker(authProvider, tokenProvider, context, workerParams) {
@@ -193,11 +198,34 @@ class DownloadWorker @AssistedInject constructor(
         // the user sees the real reason instead of a generic "files not available".
         notifyStatus(DownloadStatus.PURCHASING)
         try {
+            val allowCompatibility = BuildConfig.FLAVOR == "tv" &&
+                !TvAppPolicy.enabled(context) &&
+                deliveryClient === noAuthPlayClient
+            var resolvedMetadata: App? = null
+            if (download.fileList.isEmpty() && (download.versionCode <= 0 || allowCompatibility)) {
+                try {
+                    val result = compatibleDeliveryResolver.resolve(
+                        download.packageName,
+                        deliveryClient,
+                        allowCompatibility
+                    )
+                    resolvedMetadata = result.app
+                    deliveryClient = result.client
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    // Known explicit versions can still be delivered if an optional metadata refresh fails.
+                    if (download.versionCode <= 0) throw error
+                }
+            }
             if (download.versionCode <= 0) {
                 val metadata = com.aurora.store.util.resolveDownloadApp(
                     com.aurora.gplayapi.model.App(packageName = download.packageName)
-                ) { deliveryClient.apps.details(it) }
-                download = Download.fromApp(metadata).copy(status = DownloadStatus.PURCHASING)
+                ) { resolvedMetadata ?: deliveryClient.apps.details(it) }
+                download = Download.fromApp(metadata).copy(
+                    status = DownloadStatus.PURCHASING,
+                    isInstalled = download.isInstalled
+                )
                 downloadDao.insert(download)
             }
             download.fileList = download.fileList.ifEmpty {
