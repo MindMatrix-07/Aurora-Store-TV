@@ -1,5 +1,6 @@
 /*
  * SPDX-FileCopyrightText: 2026 Aurora OSS
+ * SPDX-FileCopyrightText: 2026 Aurora Store TV contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -31,7 +32,7 @@ class SpoofViewModel @Inject constructor(
 
     val defaultProperties = spoofProvider.nativeDeviceProperties
 
-    private val _currentDevice = MutableStateFlow(spoofProvider.deviceProperties)
+    private val _currentDevice = MutableStateFlow(spoofProvider.selectedDeviceProperties)
     val currentDevice = _currentDevice.asStateFlow()
 
     private val _availableDevices = MutableStateFlow(spoofProvider.availableSpoofDeviceProperties)

@@ -31,6 +31,20 @@ fun SettingsScreen(
     com.aurora.store.compose.ui.preferences.SettingsScreen(onNavigateTo = onNavigateTo) {
         item {
             ListItem(
+                modifier = Modifier.tvFocusOutline().clickable { onNavigateTo(Destination.Spoof) },
+                leadingContent = {
+                    Icon(
+                        painterResource(R.drawable.ic_spoof),
+                        null,
+                        modifier = Modifier.size(24.dp)
+                    )
+                },
+                headlineContent = { Text(stringResource(R.string.title_spoof_manager)) },
+                supportingContent = { Text(stringResource(R.string.tv_spoof_summary)) }
+            )
+        }
+        item {
+            ListItem(
                 modifier = Modifier.tvFocusOutline().clickable(onClick = onDownloads),
                 leadingContent = {
                     Icon(

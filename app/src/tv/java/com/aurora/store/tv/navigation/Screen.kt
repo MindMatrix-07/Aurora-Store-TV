@@ -58,5 +58,6 @@ enum class PreferencePage {
     UPDATES,
     SOURCE_FILTERS,
     SECURITY,
-    DISPENSER
+    DISPENSER,
+    SPOOF_MANAGER
 }

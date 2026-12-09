@@ -1,5 +1,6 @@
 /*
  * SPDX-FileCopyrightText: 2025 The Calyx Institute
+ * SPDX-FileCopyrightText: 2026 Aurora Store TV contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -22,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import com.aurora.store.R
+import com.aurora.store.compose.composable.tvFocusOutline
 import com.aurora.store.compose.preview.ThemePreviewProvider
 
 /**
@@ -43,7 +45,7 @@ fun SpoofMenu(
     }
 
     Box(modifier = modifier) {
-        IconButton(onClick = { expanded = true }) {
+        IconButton(onClick = { expanded = true }, modifier = Modifier.tvFocusOutline()) {
             Icon(
                 painter = painterResource(R.drawable.ic_more_vert),
                 contentDescription = stringResource(R.string.menu)

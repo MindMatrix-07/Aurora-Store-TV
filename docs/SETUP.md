@@ -123,3 +123,9 @@ Open **Settings → Security → Show device compatible apps only**. This is off
 When enabled, discovery/search only shows entries that can be verified against the current device profile and download compatibility retries. Unbound free apps additionally need an anonymous delivery file list; no APK is downloaded for this check. Paid or explicitly account-bound entries use Play availability metadata without acquisition or purchase. The filter does not ensure that an app works with a remote, Play Services, DRM or all hardware features.
 
 Initial results may take longer. Unknown results are hidden; connection failures offer a retry instead of becoming persistent incompatible decisions. Empty filtered pages do not end search pagination, and home browsing retains **Load more** when another catalog page exists. Turn the option off to see the full catalog again. It does not hide existing downloads or installed-app update management.
+
+## Device profiles / Spoof Manager
+
+Open **Settings → Spoof Manager**. Select the default device or a bundled/imported profile, then select **Restart** in the message to rebuild store sessions. The screen's menu imports validated `.properties` files and exports the running device configuration; a compatible system document picker is required for these file actions.
+
+Profiles alter the identity/features reported to Play. This TV build retains the actual operating system ABI list and Android API level for download requests; the screen shows the effective runtime, while profile rows show their template values. A different profile cannot add CPU support or upgrade Android. Returning to the default profile removes the manual device spoof.

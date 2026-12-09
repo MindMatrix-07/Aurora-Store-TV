@@ -49,7 +49,7 @@ Screenshots show the TV interface; labels and layouts may evolve between release
 | **Downloads** | Real device ABI/Android-version reporting and catalog-matched compatibility retries for eligible free apps. Track progress and status, cancel active work, retry failed/cancelled downloads, install ready downloads and open their app details. |
 | **Updates** | Check for updates, update individual apps or all eligible apps, cancel queued work, review permission/tracker changes where available, and manage ignored updates. |
 | **Accounts** | Use anonymous or personal accounts, add supported device accounts through microG, select an active account, refresh sessions, remove accounts or sign out. |
-| **Preferences** | Manage permissions, installation, languages, appearance, notifications, networking, update scheduling/restrictions and security through Aurora’s settings. |
+| **Preferences** | Manage permissions, installation, languages, appearance, notifications, networking, update scheduling/restrictions and security. Open **Settings → Spoof Manager** for device profiles and configuration import/export. |
 | **Security & provenance** | Use supported app-lock authentication, confirm external links, inspect release checksums/public certificates, and access matching source and license notices. |
 
 **[Explore the complete feature guide →](docs/FEATURES.md)** — controls, installer requirements, account behavior and every settings category.

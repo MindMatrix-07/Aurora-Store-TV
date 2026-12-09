@@ -35,6 +35,7 @@ import com.aurora.store.compose.ui.preferences.network.NetworkPreferenceScreen
 import com.aurora.store.compose.ui.preferences.security.SecurityPreferenceScreen
 import com.aurora.store.compose.ui.preferences.updates.SourceFiltersScreen
 import com.aurora.store.compose.ui.preferences.updates.UpdatesPreferenceScreen
+import com.aurora.store.compose.ui.spoof.SpoofScreen
 import com.aurora.store.data.event.AuthEvent
 import com.aurora.store.data.model.PermissionType
 import com.aurora.store.data.providers.AuthProvider
@@ -87,6 +88,7 @@ fun Navigation(startDestination: Screen, initialPackageName: String? = null) {
             Destination.SourceFilters -> PreferencePage.SOURCE_FILTERS
             Destination.SecurityPreference -> PreferencePage.SECURITY
             Destination.Dispenser -> PreferencePage.DISPENSER
+            Destination.Spoof -> PreferencePage.SPOOF_MANAGER
             is Destination.Splash -> {
                 backStack.clear()
                 backStack.add(Screen.Login)
@@ -224,6 +226,7 @@ fun Navigation(startDestination: Screen, initialPackageName: String? = null) {
                     PreferencePage.SOURCE_FILTERS -> SourceFiltersScreen()
                     PreferencePage.SECURITY -> SecurityPreferenceScreen()
                     PreferencePage.DISPENSER -> DispenserScreen()
+                    PreferencePage.SPOOF_MANAGER -> SpoofScreen(onNavigateTo = ::navigatePreference)
                 }
             }
 

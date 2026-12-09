@@ -788,4 +788,7 @@
     <string name="device_compatible_empty">No verified compatible apps in these results. Try loading more or turn off the filter under Security.</string>
     <string name="device_compatible_unverified">Some apps could not be verified. Check your connection and try again.</string>
     <string name="device_compatible_runtime">Detected: %1$s · Android API %2$d</string>
+    <string name="tv_spoof_summary">Choose a device profile or import and export device configurations.</string>
+    <string name="tv_spoof_runtime_note">Profiles change the device identity and features reported to Play. This TV build retains your actual supported architectures (%1$s) and Android API level (%2$d) for downloads. Profile rows show their template values. Select Restart after changing a profile to reload store sessions.</string>
+    <string name="tv_spoof_documents_unavailable">No document picker is available. Install a compatible file picker to import or export profiles.</string>
 </resources>

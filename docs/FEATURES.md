@@ -70,6 +70,16 @@ This guide describes the implemented TV interface and the upstream capabilities 
 - App account bindings are cleared when their account is removed. Removing a saved store account does not remove the device account.
 - Certain active-account changes deliberately restart the store to rebuild its authenticated session. This is separate from TV-only mode, which switches without restarting.
 
+## Device profiles
+
+**Settings → Spoof Manager** exposes the upstream device-profile screen in the TV interface. The original phone UI opens this screen from its More menu.
+
+- Select the real/default device or an available bundled/imported profile, with checked selection preserved when reopening the screen.
+- Use the screen's menu to import validated `.properties` profiles or export the running device configuration through Android's document picker. A missing system picker is reported instead of crashing.
+- Select **Restart** after changing a profile to reload store sessions and browsing state.
+- The TV build preserves the real supported ABI list and Android API level for download requests. Profile rows display template values; selecting a profile does not change the hardware or upgrade Android. The screen displays this distinction and the actual runtime.
+- Device-compatible discovery filtering and automatic download-profile retries remain available.
+
 ## Installation options
 
 | Option | Capability and conditions |
@@ -96,6 +106,7 @@ Traditional authorized TCP is supported. Pairing-code/TLS wireless debugging, au
 | Networking | Anonymous-session dispensers, proxy configuration, supported device-account sign-in integration and store-client version preference. |
 | Updates | Automatic-update behavior and frequency, execution restrictions, source filtering, extended updates and permission/tracker warnings. The upstream self-update preference is retained; this fork has no automatic self-update feed. |
 | Security | TV-only catalog, device-compatible discovery filter with detected ABI/API information, supported app-lock authentication and external-link confirmation. |
+| Spoof Manager | Default/bundled/imported device profiles, import/export and session restart. |
 | Downloads | TV download manager and download actions. |
 | Accounts | Saved accounts and session/account-management actions. |
 | About | Fork maintainer, repository link, upstream source and license information. |

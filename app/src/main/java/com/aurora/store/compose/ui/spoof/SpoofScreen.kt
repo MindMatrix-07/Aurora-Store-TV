@@ -1,5 +1,6 @@
 /*
  * SPDX-FileCopyrightText: 2025 The Calyx Institute
+ * SPDX-FileCopyrightText: 2026 Aurora Store TV contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -31,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.dimensionResource
+import com.aurora.store.BuildConfig
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.aurora.Constants
@@ -102,18 +105,30 @@ private fun ScreenContent(
         }
     }
 
+    fun openDocument(action: () -> Unit) {
+        try {
+            action()
+        } catch (_: android.content.ActivityNotFoundException) {
+            context.toast(R.string.tv_spoof_documents_unavailable)
+        }
+    }
+
     @Composable
     fun SetupMenu() {
         SpoofMenu { menuItem ->
             when (menuItem) {
                 MenuItem.IMPORT -> {
-                    docImportLauncher.launch(arrayOf(Constants.PROPERTIES_IMPORT_MIME_TYPE))
+                    openDocument {
+                        docImportLauncher.launch(arrayOf(Constants.PROPERTIES_IMPORT_MIME_TYPE))
+                    }
                 }
 
                 MenuItem.EXPORT -> {
-                    docExportLauncher.launch(
-                        "aurora_store_${Build.BRAND}_${Build.DEVICE}.properties"
-                    )
+                    openDocument {
+                        docExportLauncher.launch(
+                            "aurora_store_${Build.BRAND}_${Build.DEVICE}.properties"
+                        )
+                    }
                 }
             }
         }
@@ -135,6 +150,16 @@ private fun ScreenContent(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
+            if (BuildConfig.FLAVOR == "tv") {
+                Text(
+                    stringResource(
+                        R.string.tv_spoof_runtime_note,
+                        Build.SUPPORTED_ABIS.joinToString(", "),
+                        Build.VERSION.SDK_INT
+                    ),
+                    modifier = Modifier.padding(dimensionResource(R.dimen.spacing_medium))
+                )
+            }
             if (pages.size > 1) {
                 SecondaryTabRow(
                     modifier = Modifier.fillMaxWidth(),

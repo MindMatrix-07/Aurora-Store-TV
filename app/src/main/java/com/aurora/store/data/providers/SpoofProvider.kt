@@ -1,5 +1,6 @@
 /*
  * SPDX-FileCopyrightText: 2021 Aurora OSS
+ * SPDX-FileCopyrightText: 2026 Aurora Store TV contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -60,6 +61,10 @@ class SpoofProvider @Inject constructor(
     }
 
     val availableSpoofDeviceProperties get() = availableDeviceProperties
+    /** Raw selection for the profile picker, before native ABI/API and vending overrides. */
+    val selectedDeviceProperties: Properties
+        get() = if (isDeviceSpoofEnabled) spoofDeviceProperties else nativeDeviceProperties
+
     val availableLocales: List<Locale> = Locale.getAvailableLocales()
         .map { it.withPlayRegion() }
         .filter { it.language.isNotBlank() }
