@@ -20,6 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -38,17 +41,28 @@ import com.aurora.store.viewmodel.topchart.TopChartViewModel
 internal fun TopChartsSection(category: ContentType, onAppClick: (String) -> Unit) {
     val viewModel: TopChartViewModel = hiltViewModel(key = "tv_chart_$category")
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var filterRetry by remember { mutableIntStateOf(0) }
     LaunchedEffect(category) { viewModel.getStreamCluster(category, TopChartType.TOP_SELLING_FREE) }
     Column(Modifier.fillMaxSize().padding(horizontal = 48.dp)) {
         Text(stringResource(R.string.tab_top_charts), Modifier.padding(vertical = 12.dp))
         when (val current = state) {
             is ViewState.Success<*> -> {
-                val apps = com.aurora.store.tv.ui.commons.tvCatalogApps(
-                    (current.data as? StreamCluster)?.apps.orEmpty()
-                ).distinctBy {
-                    it.packageName
+                val selection = com.aurora.store.tv.ui.commons.filteredCatalogApps(
+                    (current.data as? StreamCluster)?.apps.orEmpty(), retry = filterRetry
+                )
+                val apps = selection.apps.distinctBy { it.packageName }
+                if (selection.checking) {
+                    Text(stringResource(R.string.device_compatible_checking))
+                } else if (selection.unverified) {
+                    Text(stringResource(R.string.device_compatible_unverified))
+                    com.aurora.store.tv.ui.commons.Button(onClick = { filterRetry++ }) {
+                        Text(stringResource(R.string.action_retry))
+                    }
+                } else if (apps.isEmpty()) {
+                    Text(stringResource(if (selection.deviceOnly) R.string.device_compatible_empty else R.string.no_apps_available))
                 }
                 LazyVerticalGrid(
+                    modifier = Modifier.weight(1f),
                     columns = GridCells.Adaptive(200.dp),
                     contentPadding = PaddingValues(8.dp),
                     horizontalArrangement = Arrangement.spacedBy(20.dp),

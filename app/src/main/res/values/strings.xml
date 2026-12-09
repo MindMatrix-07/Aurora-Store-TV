@@ -782,4 +782,10 @@
     <string name="adb_connect_failed">ADB connection failed</string>
     <string name="adb_test_select">Test connection and select</string>
     <string name="adb_connection_privacy">Use a trusted debugging connection. Aurora keeps its own key privately and outside backups. Disable network debugging when it is no longer needed.</string>
+    <string name="device_compatible_only_title">Show device compatible apps only</string>
+    <string name="device_compatible_only_summary">Use this device’s real architecture and Android version to verify Play availability. Unverified apps are hidden. Loading may take longer. This does not guarantee remote control, Play Services or hardware support.</string>
+    <string name="device_compatible_checking">Checking device compatibility…</string>
+    <string name="device_compatible_empty">No verified compatible apps in these results. Try loading more or turn off the filter under Security.</string>
+    <string name="device_compatible_unverified">Some apps could not be verified. Check your connection and try again.</string>
+    <string name="device_compatible_runtime">Detected: %1$s · Android API %2$d</string>
 </resources>

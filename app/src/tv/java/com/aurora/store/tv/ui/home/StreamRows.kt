@@ -76,7 +76,11 @@ fun StreamRows(
         remember(streamBundle) {
             streamBundle?.clusters.orEmpty().flatMap { it.apps }.distinctBy { it.packageName }
         }
-    val allowed = com.aurora.store.tv.ui.commons.tvCatalogApps(rawApps, fromTvStream = true)
+    var filterRetry by remember { mutableIntStateOf(0) }
+    val selection = com.aurora.store.tv.ui.commons.filteredCatalogApps(
+        rawApps, fromTvStream = true, retry = filterRetry
+    )
+    val allowed = selection.apps
     val packages = remember(allowed) { allowed.map { it.packageName }.toSet() }
     val clusters =
         remember(streamBundle, packages) {
@@ -104,7 +108,24 @@ fun StreamRows(
         }
     }
     if (clusters.isEmpty()) {
-        TvStatus(stringResource(R.string.no_apps_available))
+        Column(modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (selection.checking) {
+                androidx.compose.material3.CircularProgressIndicator()
+                Text(stringResource(R.string.device_compatible_checking))
+            } else {
+                Text(stringResource(when {
+                    selection.unverified -> R.string.device_compatible_unverified
+                    selection.deviceOnly -> R.string.device_compatible_empty
+                    else -> R.string.no_apps_available
+                }))
+                if (selection.unverified) Button(onClick = { filterRetry++ }) {
+                    Text(stringResource(R.string.action_retry))
+                }
+                if (streamBundle?.hasNext() == true) Button(onClick = onLoadMore) {
+                    Text(stringResource(R.string.tv_more_apps))
+                }
+            }
+        }
         return
     }
     LazyColumn(
@@ -166,6 +187,16 @@ fun StreamRows(
                                 Text(stringResource(R.string.tv_more_row, cluster.title))
                             }
                         }
+                    }
+                }
+            }
+        }
+        if (selection.checking || selection.unverified) {
+            item(key = "compatibility_status") {
+                Column(Modifier.padding(horizontal = 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(if (selection.checking) R.string.device_compatible_checking else R.string.device_compatible_unverified))
+                    if (!selection.checking) Button(onClick = { filterRetry++ }) {
+                        Text(stringResource(R.string.action_retry))
                     }
                 }
             }

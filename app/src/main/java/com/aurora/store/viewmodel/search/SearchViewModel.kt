@@ -49,7 +49,8 @@ class SearchViewModel @Inject constructor(
     private val webPlayClient: WebPlayClient,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     private val playClient: PlayClient,
-    catalogFactory: com.aurora.store.data.providers.WebCatalogClientFactory
+    catalogFactory: com.aurora.store.data.providers.WebCatalogClientFactory,
+    private val compatibility: com.aurora.store.data.providers.DeviceCompatibilityFilter
 ) : ViewModel() {
     private val tvCatalogClient = catalogFactory.create(com.aurora.gplayapi.web.PlayFormFactor.TV)
 
@@ -86,30 +87,49 @@ class SearchViewModel @Inject constructor(
         searchJob?.cancel()
         lastQuery = query
         var cursor: BundleCursor? = null
+        val rawPages = mutableMapOf<Int, Pair<List<App>, Boolean>>()
+        val tvOnly = com.aurora.store.BuildConfig.FLAVOR == "tv" &&
+            com.aurora.store.util.TvAppPolicy.enabled(context)
+        val deviceOnly = com.aurora.store.BuildConfig.FLAVOR == "tv" &&
+            com.aurora.store.data.providers.DeviceCompatibilityFilter.enabled(context)
 
         fun StreamBundle.flatApps(): List<App> =
             clusters.flatMap { it.apps }.distinctBy { app -> app.packageName }
 
         val results = manualPager { page ->
-            val items = try {
-                val bundle = when (page) {
-                    1 -> webPlayClient.search.results(query)
-                    else -> cursor?.let { webPlayClient.search.next(query, it) }
+            val raw = rawPages[page] ?: run {
+                val items = try {
+                    val bundle = when (page) {
+                        1 -> webPlayClient.search.results(query)
+                        else -> cursor?.let { webPlayClient.search.next(query, it) }
+                    }
+                    cursor = bundle?.next
+                    val apps = bundle?.flatApps() ?: emptyList()
+                    val exactMatch = if (page == 1) appForPackageName(query.trim()) else null
+                    if (exactMatch != null) {
+                        listOf(exactMatch) + apps.filterNot { it.packageName == exactMatch.packageName }
+                    } else apps
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (exception: PlayException.Unauthorized) {
+                    Log.w(TAG, "Search returned ${exception.code}, redirecting to Splash")
+                    AuroraApp.events.send(AuthEvent.SessionExpired())
+                    emptyList()
                 }
-                cursor = bundle?.next
-                val apps = bundle?.flatApps() ?: emptyList()
-                val exactMatch = if (page == 1) appForPackageName(query.trim()) else null
-                if (exactMatch != null) {
-                    listOf(exactMatch) + apps.filterNot { it.packageName == exactMatch.packageName }
-                } else {
-                    apps
-                }
-            } catch (exception: PlayException.Unauthorized) {
-                Log.w(TAG, "Search returned ${exception.code}, redirecting to Splash")
-                AuroraApp.events.send(AuthEvent.SessionExpired())
-                emptyList()
+                (items to (cursor != null)).also { rawPages[page] = it }
             }
-            PageResult(items)
+            val candidates = if (tvOnly) raw.first.filter {
+                com.aurora.store.util.TvAppPolicy.accepts(it, tvCatalogClient)
+            } else raw.first
+            val items = if (deviceOnly) {
+                val approved = compatibility.filter(candidates, tvOnly)
+                if (approved.apps.isEmpty() && approved.unverified > 0) {
+                    throw java.io.IOException(context.getString(com.aurora.store.R.string.device_compatible_unverified))
+                }
+                approved.apps
+            } else candidates
+            // Filtered-out pages must not terminate the underlying search cursor.
+            PageResult(items, hasMore = raw.second)
         }.flow.distinctUntilChanged()
         // Cache in the query's own scope so replacing it also cancels its paging producer.
         searchJob = viewModelScope.launch {
@@ -123,6 +143,8 @@ class SearchViewModel @Inject constructor(
             playClient.apps.details(query)
         } catch (exception: PlayException.Unauthorized) {
             throw exception
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (exception: Exception) {
             Log.i(TAG, "No app for package name $query", exception)
             null

@@ -17,6 +17,10 @@ This guide describes the implemented TV interface and the upstream capabilities 
 - In general catalog mode, compact TV badges beside app names in cards/search and details identify TV availability using TV catalog, surface metadata or a successful TV-profile retry. Badges update when new evidence arrives. TV-only mode and the rotating featured banner never show these badges.
 - General catalog and TV-only catalog with separate cached stream state and fixed request form factors.
 - TV-only switching within the running app; no forced process restart for this preference.
+- Optional **Show device compatible apps only** under Security, off by default and independent of TV-only mode. Applies to Apps, Games, featured suggestions, charts and search, using the real OS ABI list/API level and the same account/profile rules as downloads.
+- Device filtering checks Play availability metadata and, for free apps, delivery-file availability without fetching APKs. Paid listings use device availability metadata without attempting a purchase. Unavailable and unverified entries are hidden. This is not a guarantee of installation, remote input, DRM, hardware or Play Services support.
+- Compatibility lookups use up to four concurrent requests, bounded timeouts and a 1000-entry cache (five-minute positive and one-minute negative entries). Transient failures are not cached as incompatibility. Approved results appear in ordered batches; checking/retry states and pagination remain accessible.
+- Security shows the detected architectures and Android API level. Updates and download history remain accessible regardless of the discovery filter.
 - Top-chart alternative when For You is disabled in general mode; TV-only mode uses the TV feed.
 
 ## Search
@@ -91,7 +95,7 @@ Traditional authorized TCP is supported. Pairing-code/TLS wireless debugging, au
 | Notifications | Download-progress notifications and notification categories/system permission access. |
 | Networking | Anonymous-session dispensers, proxy configuration, supported device-account sign-in integration and store-client version preference. |
 | Updates | Automatic-update behavior and frequency, execution restrictions, source filtering, extended updates and permission/tracker warnings. The upstream self-update preference is retained; this fork has no automatic self-update feed. |
-| Security | TV-only catalog, supported app-lock authentication and external-link confirmation. |
+| Security | TV-only catalog, device-compatible discovery filter with detected ABI/API information, supported app-lock authentication and external-link confirmation. |
 | Downloads | TV download manager and download actions. |
 | Accounts | Saved accounts and session/account-management actions. |
 | About | Fork maintainer, repository link, upstream source and license information. |

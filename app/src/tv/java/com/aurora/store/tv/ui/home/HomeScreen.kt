@@ -72,8 +72,9 @@ fun HomeScreen(
     onAccounts: () -> Unit = {}
 ) {
     val tvOnly = com.aurora.store.tv.ui.commons.rememberTvOnly()
-    androidx.compose.runtime.key(tvOnly) {
-        HomeContent(onAppClick, onSettings, onAccounts, tvOnly)
+    val compatibleOnly = com.aurora.store.tv.ui.commons.rememberDeviceCompatibleOnly()
+    androidx.compose.runtime.key(tvOnly, compatibleOnly) {
+        HomeContent(onAppClick, onSettings, onAccounts, tvOnly, compatibleOnly)
     }
 }
 
@@ -82,7 +83,8 @@ private fun HomeContent(
     onAppClick: (String) -> Unit,
     onSettings: () -> Unit,
     onAccounts: () -> Unit,
-    tvOnly: Boolean
+    tvOnly: Boolean,
+    compatibleOnly: Boolean
 ) {
     val profile: com.aurora.store.tv.viewmodel.ProfileViewModel = hiltViewModel()
     val account by profile.account.collectAsStateWithLifecycle()
@@ -163,11 +165,11 @@ private fun HomeContent(
                     if (it.hasFocus) restoreContent = true
                 }.focusGroup()
         ) {
-            sectionState.SaveableStateProvider("${section.name}_$tvOnly") {
+            sectionState.SaveableStateProvider("${section.name}_${tvOnly}_$compatibleOnly") {
                 when (section) {
                     HomeSection.SEARCH -> SearchSection(
                         onAppClick = onAppClick,
-                        viewModel = hiltViewModel(key = "tv_search_$tvOnly")
+                        viewModel = hiltViewModel(key = "tv_search_${tvOnly}_$compatibleOnly")
                     )
                     HomeSection.UPDATES -> UpdatesSection(onAppClick = onAppClick)
                     HomeSection.APPS, HomeSection.GAMES -> {

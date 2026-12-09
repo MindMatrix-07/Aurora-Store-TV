@@ -70,6 +70,7 @@ fun SearchSection(
 
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     val results = viewModel.apps.collectAsLazyPagingItems()
+    val compatibleOnly = com.aurora.store.tv.ui.commons.rememberDeviceCompatibleOnly()
 
     val focusRequester = remember { FocusRequester() }
     val resultsFocus = remember { FocusRequester() }
@@ -170,12 +171,12 @@ fun SearchSection(
             CircularProgressIndicator()
         } else if (results.loadState.refresh is LoadState.Error) {
             TvStatus(
-                stringResource(R.string.tv_load_error),
+                stringResource(if (compatibleOnly) R.string.device_compatible_unverified else R.string.tv_load_error),
                 stringResource(R.string.action_retry),
                 onAction = { results.retry() }
             )
         } else if (results.itemCount == 0) {
-            TvStatus(stringResource(R.string.tv_search_empty))
+            TvStatus(stringResource(if (compatibleOnly) R.string.device_compatible_empty else R.string.tv_search_empty))
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(dimensionResource(R.dimen.tv_app_card_width)),

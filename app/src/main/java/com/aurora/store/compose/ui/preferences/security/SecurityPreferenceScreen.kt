@@ -7,6 +7,7 @@
 package com.aurora.store.compose.ui.preferences.security
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -44,6 +45,9 @@ fun SecurityPreferenceScreen() {
 private fun ScreenContent() {
     val context = LocalContext.current
     var tvOnly by remember { mutableStateOf(com.aurora.store.util.TvAppPolicy.enabled(context)) }
+    var compatibleOnly by remember {
+        mutableStateOf(com.aurora.store.data.providers.DeviceCompatibilityFilter.enabled(context))
+    }
     var appLockEnabled by remember {
         mutableStateOf(Preferences.getBoolean(context, PREFERENCE_APP_LOCK_ENABLED, false))
     }
@@ -87,6 +91,29 @@ private fun ScreenContent() {
                         headlineContent = { Text(stringResource(R.string.tv_only_title)) },
                         supportingContent = { Text(stringResource(R.string.tv_only_summary)) },
                         trailingContent = { Switch(checked = tvOnly, onCheckedChange = ::change) }
+                    )
+                }
+            }
+            if (com.aurora.store.BuildConfig.FLAVOR == "tv") {
+                item {
+                    fun change(value: Boolean) {
+                        compatibleOnly = value
+                        context.save(com.aurora.store.data.providers.DeviceCompatibilityFilter.KEY, value)
+                    }
+                    ListItem(
+                        modifier = Modifier.tvFocusOutline().clickable { change(!compatibleOnly) },
+                        headlineContent = { Text(stringResource(R.string.device_compatible_only_title)) },
+                        supportingContent = {
+                            Column {
+                                Text(stringResource(R.string.device_compatible_only_summary))
+                                Text(stringResource(
+                                    R.string.device_compatible_runtime,
+                                    android.os.Build.SUPPORTED_ABIS.joinToString(", "),
+                                    android.os.Build.VERSION.SDK_INT
+                                ))
+                            }
+                        },
+                        trailingContent = { Switch(checked = compatibleOnly, onCheckedChange = ::change) }
                     )
                 }
             }

@@ -115,3 +115,11 @@ After a reboot, firmware changes or revoked authorization, you may need to re-en
 ## Reference
 
 The official [ADB command reference](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/docs/user/adb.1.md) distinguishes USB mode, TCP mode, network connections and pairing. Device-specific menu names and firmware behavior can vary.
+
+## Optional device compatibility filter
+
+Open **Settings → Security → Show device compatible apps only**. This is off by default and works with either catalog mode. The same screen shows the detected OS architectures and Android API level; manual architecture spoofing is not required.
+
+When enabled, discovery/search only shows entries that can be verified against the current device profile and download compatibility retries. Free apps additionally need an available delivery file list; no APK is downloaded for this check. Paid entries use Play availability metadata without purchase. The filter does not ensure that an app works with a remote, Play Services, DRM or all hardware features.
+
+Initial results may take longer. Unknown results are hidden; connection failures offer a retry instead of becoming persistent incompatible decisions. Empty filtered pages do not end search pagination, and home browsing retains **Load more** when another catalog page exists. Turn the option off to see the full catalog again. It does not hide existing downloads or installed-app update management.
