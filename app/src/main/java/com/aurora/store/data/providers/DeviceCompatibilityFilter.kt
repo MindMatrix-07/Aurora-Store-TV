@@ -74,8 +74,8 @@ class DeviceCompatibilityFilter @Inject constructor(
                         metadata.source != AppSource.GET_ITEMS -> Verdict.UNVERIFIED
                         metadata.restrictionCode == 0 -> Verdict.UNVERIFIED
                         metadata.restrictionCode != 1 || metadata.versionCode <= 0 -> Verdict.UNAVAILABLE
-                        // Paid listings use Play's device availability; do not acquire or purchase them.
-                        !metadata.isFree -> Verdict.AVAILABLE
+                        // Metadata only for paid/bound apps: browsing must not acquire or purchase.
+                        bound != null || !metadata.isFree -> Verdict.AVAILABLE
                         result.client.delivery.resolve(
                             metadata.packageName, metadata.versionCode, metadata.offerType
                         ).isNotEmpty() -> Verdict.AVAILABLE
