@@ -14,7 +14,7 @@ This guide describes the implemented TV interface and the upstream capabilities 
 - Fading transitions, paused rotation during featured-action focus and when the page is inactive/offscreen.
 - Reserved two-line featured titles, consistent publisher/action positioning and accommodation for larger fonts.
 - App-focus restoration when returning from details.
-- Compact TV badges beside app names in cards/search, featured suggestions and details when TV catalog, surface metadata or a successful TV-profile retry identifies TV availability. Badges update when new evidence arrives; phone-only names are not tagged based on the selected mode.
+- In general catalog mode, compact TV badges beside app names in cards/search and details identify TV availability using TV catalog, surface metadata or a successful TV-profile retry. Badges update when new evidence arrives. TV-only mode and the rotating featured banner never show these badges.
 - General catalog and TV-only catalog with separate cached stream state and fixed request form factors.
 - TV-only switching within the running app; no forced process restart for this preference.
 - Top-chart alternative when For You is disabled in general mode; TV-only mode uses the TV feed.

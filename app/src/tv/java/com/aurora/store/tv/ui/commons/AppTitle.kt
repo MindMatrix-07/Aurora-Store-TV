@@ -27,7 +27,7 @@ import com.aurora.gplayapi.model.App
 import com.aurora.store.R
 import com.aurora.store.util.TvAppPolicy
 
-/** Badge requires TV catalog/surface evidence, not merely the currently selected mode. */
+/** General-mode badge requires TV catalog/surface evidence; TV-only mode needs no badge. */
 @Composable
 fun AppTitle(
     app: App,
@@ -38,7 +38,8 @@ fun AppTitle(
     minLines: Int = 1
 ) {
     val tvPackages by TvAppPolicy.knownTvPackages.collectAsStateWithLifecycle()
-    val tv = app.packageName in tvPackages || TvAppPolicy.hasTvSurface(app)
+    val tvOnly = rememberTvOnly()
+    val tv = !tvOnly && (app.packageName in tvPackages || TvAppPolicy.hasTvSurface(app))
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
