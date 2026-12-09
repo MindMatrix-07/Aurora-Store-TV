@@ -43,6 +43,7 @@ This guide describes the implemented TV interface and the upstream capabilities 
 - Back/download icon actions that scroll with the details content.
 - Storage-availability warnings and supported update permission/tracker review prompts.
 - Copyable installation failure details. Missing-version reports include the package, catalog mode, attempted metadata restrictions, real ABIs and Android API level, without account identifiers or credentials.
+- Free, unbound app downloads refused with AppNotSupported (2/9) can retry matched profiles even when version metadata is positive. Package, requested version, certificate/patch inputs and real ABI/API remain unchanged. Bound accounts and paid/region/SDK refusals are respected; failed attempts are included in copied diagnostics, and delivery-refusal messages show the package and actual ABI/API near the top. This does not establish that every refused version is downloadable.
 - Missing download-version metadata is re-fetched before delivery; unresolved version zero is rejected with an explanatory error. Explicit positive version selections are preserved.
 
 ## Downloads and updates

@@ -168,7 +168,7 @@
     <string name="download_eta_min">%1$dm %2$ds left</string>
     <string name="download_eta_sec">%1$ds left</string>
     <string name="download_failed">"Download failed"</string>
-    <string name="download_version_unavailable">Version %1$d isn\'t available for this device</string>
+    <string name="download_version_unavailable">Google Play refused to deliver version %1$d for this device profile.</string>
     <string name="download_no_compatible_version">Google Play did not provide a compatible APK version for this device profile. Check the app variant, device spoofing settings, and account availability. A TV catalog listing does not guarantee download availability.</string>
     <string name="download_failed_storage">Not enough storage space to download this app</string>
     <string name="download_signing_key_rotated">Sign in with a Google account to update this app: its signing key has changed, and anonymous downloads can\'t handle that</string>

@@ -1,6 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2025 Aurora OSS
  * SPDX-FileCopyrightText: 2025 The Calyx Institute
+ * SPDX-FileCopyrightText: 2026 Aurora Store TV contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -476,7 +477,7 @@ class DownloadWorker @AssistedInject constructor(
                             is PlayException.AppNotSupported -> context.getString(
                                 R.string.download_version_unavailable,
                                 download.versionCode
-                            )
+                            ) + "\n${download.packageName}\n${compatibleDeliveryResolver.runtimeSummary()}"
 
                             // Delivery is the only call this worker makes, and both session
                             // types carry Capability.DOWNLOAD, so the only way it can demand an
@@ -589,11 +590,26 @@ class DownloadWorker @AssistedInject constructor(
             installedFrostingId = base?.frostingId
         )
 
+        suspend fun resolveWithCompatibility(client: PlayClient): List<AppFile> {
+            val allow = BuildConfig.FLAVOR == "tv" && client !== playClient &&
+                accountRepository.boundAccountId(download.packageName) == null
+            val result = compatibleDeliveryResolver.resolveDelivery(
+                packageName = packageName,
+                versionCode = versionCode,
+                client = client,
+                allowCompatibility = allow,
+                tvOnly = TvAppPolicy.enabled(context),
+                deliver = ::resolveWith
+            )
+            deliveryClient = result.client
+            return result.files
+        }
+
         // With no signed-in account the fallback below has nothing better to offer - its
         // client would resolve to the same account-less session - so don't spend a second
         // request re-asking Play the question it has already refused.
         if (deliveryClient !== noAuthPlayClient || authProvider.authData == null) {
-            return resolveWith(deliveryClient)
+            return resolveWithCompatibility(deliveryClient)
         }
 
         // Two things the account-less endpoint cannot serve: a paid app, and anything Play
@@ -601,7 +617,7 @@ class DownloadWorker @AssistedInject constructor(
         // what the signed-in account is still here for - so retry once on it and pin the rest
         // of this download to it.
         return try {
-            resolveWith(noAuthPlayClient)
+            resolveWithCompatibility(noAuthPlayClient)
         } catch (exception: PlayException) {
             when (exception) {
                 is PlayException.RequiresAccount,

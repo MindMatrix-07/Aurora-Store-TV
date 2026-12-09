@@ -5,7 +5,9 @@
 package com.aurora.store.data.providers
 
 import com.aurora.gplayapi.PlayClient
+import com.aurora.gplayapi.PlayException
 import com.aurora.gplayapi.model.App
+import com.aurora.gplayapi.model.AppFile
 import com.aurora.gplayapi.model.AppSource
 import com.aurora.gplayapi.net.HttpEngine
 import com.aurora.gplayapi.session.DefaultPlaySessions
@@ -13,6 +15,7 @@ import com.aurora.store.util.DeviceCompatibilityProfile
 import com.aurora.store.util.TvAppPolicy
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 
 @Singleton
 class CompatibleDeliveryResolver @Inject constructor(
@@ -84,6 +87,7 @@ class CompatibleDeliveryResolver @Inject constructor(
         val report: String,
         val usedTvProfile: Boolean = false
     )
+    data class Files(val files: List<AppFile>, val client: PlayClient)
     private var cached: Pair<String, PlayClient>? = null
 
     @Synchronized private fun compatibleClient(tvOnly: Boolean): PlayClient? {
@@ -106,6 +110,70 @@ class CompatibleDeliveryResolver @Inject constructor(
         return "ABIs=${native.getProperty(
             "Platforms"
         )}; Android API=${native.getProperty("Build.VERSION.SDK_INT")}"
+    }
+
+    /** Retry an explicit delivery refusal without changing the requested package or version. */
+    suspend fun resolveDelivery(
+        packageName: String,
+        versionCode: Long,
+        client: PlayClient,
+        allowCompatibility: Boolean,
+        tvOnly: Boolean,
+        deliver: suspend (PlayClient) -> List<AppFile>
+    ): Files {
+        val original = try {
+            return Files(deliver(client), client)
+        } catch (refused: PlayException.AppNotSupported) {
+            refused
+        }
+        val report = StringBuilder(
+            "package=$packageName; requestedVersion=$versionCode; catalog=${if (tvOnly) "TV" else "general"}; retry=$allowCompatibility\n${runtimeSummary()}"
+        )
+        fun record(label: String, app: App) {
+            report.append("\n$label: version=${app.versionCode}, restriction=${app.restrictionCode}, source=${app.source}, free=${app.isFree}")
+        }
+        fun eligible(app: App): Boolean = app.packageName == packageName && app.isFree &&
+            app.source == AppSource.GET_ITEMS && app.restrictionCode in setOf(1, 6)
+        try {
+            if (allowCompatibility && versionCode > 0 && original.code in setOf(2, 9)) {
+                val current = client.apps.details(packageName)
+                record("current", current)
+                if (eligible(current)) {
+                    for (tv in candidateModes(tvOnly)) {
+                        val label = if (tv) "TV" else "mobile"
+                        val candidate = compatibleClient(tv)
+                        if (candidate == null || candidate === client) continue
+                        val metadata = candidate.apps.details(packageName)
+                        record(label, metadata)
+                        if (eligible(metadata) && metadata.restrictionCode == 1 && metadata.versionCode > 0) {
+                            try {
+                                // The callback retains the caller's version, certificate and patch parameters.
+                                val files = deliver(candidate)
+                                if (tv) TvAppPolicy.rememberTvApps(listOf(metadata))
+                                return Files(files, candidate)
+                            } catch (refused: PlayException.AppNotSupported) {
+                                report.append("\n$label delivery: AppNotSupported(${refused.code})")
+                            }
+                        } else if (!eligible(metadata) || metadata.restrictionCode != 6) {
+                            break
+                        }
+                    }
+                }
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            report.append("\nRetry stopped: ${error.javaClass.simpleName}")
+            if (error is PlayException.RequiresAccount || error is PlayException.AppNotPurchased ||
+                error is PlayException.Unauthorized
+            ) {
+                error.addSuppressed(IllegalStateException(report.toString()))
+                throw error
+            }
+            // Preserve the initial refusal for inconclusive retries; never log signed URLs.
+        }
+        original.addSuppressed(IllegalStateException(report.toString()))
+        throw original
     }
 
     suspend fun resolve(

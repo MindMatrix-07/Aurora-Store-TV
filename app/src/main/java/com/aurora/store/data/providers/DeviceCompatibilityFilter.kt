@@ -76,9 +76,17 @@ class DeviceCompatibilityFilter @Inject constructor(
                         metadata.restrictionCode != 1 || metadata.versionCode <= 0 -> Verdict.UNAVAILABLE
                         // Metadata only for paid/bound apps: browsing must not acquire or purchase.
                         bound != null || !metadata.isFree -> Verdict.AVAILABLE
-                        result.client.delivery.resolve(
-                            metadata.packageName, metadata.versionCode, metadata.offerType
-                        ).isNotEmpty() -> Verdict.AVAILABLE
+                        resolver.resolveDelivery(
+                            packageName = metadata.packageName,
+                            versionCode = metadata.versionCode,
+                            client = result.client,
+                            allowCompatibility = true,
+                            tvOnly = tvOnly
+                        ) { deliveryClient ->
+                            deliveryClient.delivery.resolve(
+                                metadata.packageName, metadata.versionCode, metadata.offerType
+                            )
+                        }.files.isNotEmpty() -> Verdict.AVAILABLE
                         else -> Verdict.UNAVAILABLE
                     }
                 }

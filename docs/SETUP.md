@@ -129,3 +129,7 @@ Initial results may take longer. Unknown results are hidden; connection failures
 Open **Settings → Spoof Manager**. Select the default device or a bundled/imported profile, then select **Restart** in the message to rebuild store sessions. The screen's menu imports validated `.properties` files and exports the running device configuration; a compatible system document picker is required for these file actions.
 
 Profiles alter the identity/features reported to Play. This TV build retains the actual operating system ABI list and Android API level for download requests; the screen shows the effective runtime, while profile rows show their template values. A different profile cannot add CPU support or upgrade Android. Returning to the default profile removes the manual device spoof.
+
+## AppNotSupported with a positive version
+
+A message such as **Version 3924 is not available** from `AnonymousDeliveryApi.resolve` is a Play delivery refusal before APK download; it is not Android's package installer reporting an ABI mismatch. Version 1.0.10 adds bounded matched-profile retries for eligible free, unbound downloads in this path, retaining the exact requested version, package, real ABI/API and installation certificate/patch inputs. Paid, country, SDK or explicitly bound-account restrictions are not overridden. If every eligible profile refuses that exact version, the download still fails; copied details now include the attempted profile results. No successful Into the Dead installation is claimed.
