@@ -24,7 +24,7 @@ class CompatibleDeliveryPolicyTest {
         assertTrue(CompatibleDeliveryResolver.canRetry(incompatible, true))
     }
 
-    @Test fun tvOnlyOrAccountBindingDisablesTheRetry() {
+    @Test fun accountBindingDisablesTheRetry() {
         assertFalse(CompatibleDeliveryResolver.canRetry(incompatible, false))
     }
 

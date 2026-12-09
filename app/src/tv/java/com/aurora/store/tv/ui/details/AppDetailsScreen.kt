@@ -86,7 +86,8 @@ fun AppDetailsScreen(
     val appState by viewModel.state.collectAsStateWithLifecycle()
     val downloads by downloadsViewModel.downloads.collectAsStateWithLifecycle()
     val download = downloads.find {
-        it.packageName == packageName && it.versionCode == app?.versionCode
+        it.packageName == packageName &&
+            (app?.versionCode == 0L || it.versionCode == app?.versionCode)
     }
     // The shared state bridges COMPLETED to Installing, but cached APKs and a missed system
     // prompt must remain actionable on TV. enqueueDownload reuses verified files for installation.

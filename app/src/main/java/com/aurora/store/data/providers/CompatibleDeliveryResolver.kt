@@ -29,9 +29,10 @@ class CompatibleDeliveryResolver @Inject constructor(
     data class Result(val app: App, val client: PlayClient)
     private var cached: Pair<String, PlayClient>? = null
 
-    @Synchronized private fun compatibleClient(): PlayClient? {
+    @Synchronized private fun compatibleClient(tvOnly: Boolean): PlayClient? {
         val profile =
-            DeviceCompatibilityProfile.mobile(spoofProvider.nativeDeviceProperties) ?: return null
+            DeviceCompatibilityProfile.forCatalog(spoofProvider.nativeDeviceProperties, tvOnly)
+                ?: return null
         val locale = spoofProvider.locale
         val languages = spoofProvider.additionalLocales
         val key =
@@ -46,14 +47,15 @@ class CompatibleDeliveryResolver @Inject constructor(
     suspend fun resolve(
         packageName: String,
         client: PlayClient,
-        allowCompatibility: Boolean
+        allowCompatibility: Boolean,
+        tvOnly: Boolean = false
     ): Result {
         val native = client.apps.details(packageName)
         // Only a device-compatibility refusal with missing version metadata qualifies.
         if (!canRetry(native, allowCompatibility)) {
             return Result(native, client)
         }
-        val compatible = compatibleClient() ?: return Result(native, client)
+        val compatible = compatibleClient(tvOnly) ?: return Result(native, client)
         val retry = compatible.apps.details(packageName)
         return if (retry.packageName == packageName &&
             retry.versionCode > 0 &&

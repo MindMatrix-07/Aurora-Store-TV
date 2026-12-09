@@ -199,7 +199,6 @@ class DownloadWorker @AssistedInject constructor(
         notifyStatus(DownloadStatus.PURCHASING)
         try {
             val allowCompatibility = BuildConfig.FLAVOR == "tv" &&
-                !TvAppPolicy.enabled(context) &&
                 deliveryClient === noAuthPlayClient
             var resolvedMetadata: App? = null
             if (download.fileList.isEmpty() && (download.versionCode <= 0 || allowCompatibility)) {
@@ -207,7 +206,8 @@ class DownloadWorker @AssistedInject constructor(
                     val result = compatibleDeliveryResolver.resolve(
                         download.packageName,
                         deliveryClient,
-                        allowCompatibility
+                        allowCompatibility,
+                        tvOnly = TvAppPolicy.enabled(context)
                     )
                     resolvedMetadata = result.app
                     deliveryClient = result.client

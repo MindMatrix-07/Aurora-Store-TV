@@ -8,9 +8,44 @@ import com.aurora.store.util.DeviceCompatibilityProfile
 import java.util.Properties
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DeviceCompatibilityProfileTest {
+    @Test fun tvCatalogOnA64BitOnlyPhoneKeepsItsRuntimeAndRequestsATvDeviceClass() {
+        val phone = native("arm64-v8a").apply {
+            setProperty("Build.VERSION.SDK_INT", "35")
+            setProperty("Build.VERSION.RELEASE", "15")
+        }
+        val result = DeviceCompatibilityProfile.forCatalog(phone, tvOnly = true)!!
+        assertEquals("arm64-v8a", result.properties["Platforms"])
+        assertEquals("35", result.properties["Build.VERSION.SDK_INT"])
+        assertEquals("15", result.properties["Build.VERSION.RELEASE"])
+        assertTrue(
+            "android.hardware.type.television" in result.properties["Features"].orEmpty().split(',')
+        )
+    }
+
+    @Test fun switchingCatalogDoesNotReuseTheOtherDeviceClass() {
+        val runtime = native("armeabi-v7a,armeabi")
+        val tv = DeviceCompatibilityProfile.forCatalog(runtime, true)!!
+        val phone = DeviceCompatibilityProfile.forCatalog(runtime, false)!!
+        assertTrue(tv.fingerprint != phone.fingerprint)
+        assertEquals("3", phone.properties["TouchScreen"])
+        assertEquals("armeabi-v7a,armeabi", tv.properties["Platforms"])
+    }
+
+    @Test fun tvCompatibilityDoesNotInventAMissingRuntime() {
+        assertNull(DeviceCompatibilityProfile.television(native("")))
+        assertNull(
+            DeviceCompatibilityProfile.television(
+                native("arm64-v8a").apply {
+                    remove("Build.VERSION.SDK_INT")
+                }
+            )
+        )
+    }
+
     private fun native(abis: String) = Properties().apply {
         setProperty("Platforms", abis)
         setProperty("Build.VERSION.SDK_INT", "30")

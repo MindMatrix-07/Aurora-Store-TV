@@ -20,6 +20,57 @@ import org.junit.Test
 
 /** Opt-in, account-free metadata comparison; never downloads APKs or uses saved user accounts. */
 class DownloadCompatibilityLiveTest {
+    @Test fun compareSpotifyTvDeliveryOnPhoneAndTvProfiles() = runBlocking {
+        assumeTrue(System.getenv("AURORA_COMPATIBILITY_LIVE") == "1")
+        val http = OkHttpClient.Builder().callTimeout(35, TimeUnit.SECONDS).build()
+        try {
+            val engine = OkHttpEngine(http)
+            val phone = DeviceRegistry.default
+            val tv = DeviceRegistry.byId("bravia_vu2")!!
+            val matched = DeviceCompatibilityProfile.forCatalog(
+                phone.toProperties(),
+                tvOnly = true
+            )!!
+            for (profile in listOf(phone, tv, matched)) {
+                val client = PlayClient(engine, DefaultPlaySessions(engine, profile, Locale.US))
+                for (pkg in listOf("com.spotify.music", "com.spotify.tv.android")) {
+                    val app = client.apps.details(pkg)
+                    println(
+                        "SPOTIFY ${profile.id} $pkg: version=${app.versionCode} restriction=${app.restrictionCode} free=${app.isFree}"
+                    )
+                    if (profile.id == phone.id && pkg == "com.spotify.tv.android") {
+                        assertTrue(
+                            "Phone refusal qualifies for TV retry",
+                            CompatibleDeliveryResolver.canRetry(app, true)
+                        )
+                    }
+                    if (profile.id == matched.id && pkg == "com.spotify.tv.android") {
+                        assertTrue("Matched TV metadata", app.versionCode > 0)
+                    }
+                    if (app.versionCode > 0) {
+                        try {
+                            val files = client.delivery.resolve(pkg, app.versionCode, app.offerType)
+                            assertTrue("Non-empty Spotify delivery", files.isNotEmpty())
+                            println("SPOTIFY DELIVERY ${profile.id} $pkg: files=${files.size}")
+                        } catch (error: Exception) {
+                            if (profile.id == matched.id &&
+                                pkg == "com.spotify.tv.android"
+                            ) {
+                                throw error
+                            }
+                            println(
+                                "SPOTIFY DELIVERY ${profile.id} $pkg: ${error.javaClass.simpleName}"
+                            )
+                        }
+                    }
+                }
+            }
+        } finally {
+            http.dispatcher.executorService.shutdown()
+            http.connectionPool.evictAll()
+        }
+    }
+
     @Test fun compareVersionMetadataAcrossBundledAbiProfiles() = runBlocking {
         assumeTrue(System.getenv("AURORA_COMPATIBILITY_LIVE") == "1")
         val http = OkHttpClient.Builder().callTimeout(35, TimeUnit.SECONDS).build()
